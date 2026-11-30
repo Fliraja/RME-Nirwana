@@ -225,6 +225,7 @@
 
             li.ts = window.TomSelect ? new TomSelect(li.querySelector('select'), {
                 valueField: 'id', labelField: 'text', searchField: 'text', maxItems: 1, maxOptions: 50, loadThrottle: 300,
+                refreshThrottle: 0,
                 sortField: [{ field: 'urut', direction: 'asc' }, { field: '$score' }],
                 render: { option: renderOpsi, no_results: window.TeksPilihan ? TeksPilihan.tidakDitemukan('daftar obat') : undefined },
                 shouldLoad: function (q) { return q.length >= 3; },
