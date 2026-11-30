@@ -1579,3 +1579,49 @@ a:hover {
     .kfr-aksi .btn { flex: 1; min-height: 44px; }
     #formSoap .btn-resume-utama { width: 100%; min-height: 44px; }
 }
+
+/* Form racikan bersama ralan, ranap, IGD (design.md bagian 14, partials/racikan_form.blade.php). */
+.racikan-form { background: #f8fafc; }
+.racikan-isi { padding: 0.8rem 1rem; }
+.racikan-label { display: block; font-size: 0.78rem; font-weight: 600; color: #64748b; margin-bottom: 2px; }
+.racikan-opsi { font-weight: 400; color: #64748b; font-size: 0.78rem; }
+.racikan-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr); gap: 10px 12px; align-items: start; }
+.racikan-bahan-judul { margin: 0.9rem 0 0.4rem; font-size: 0.85rem; font-weight: 600; color: #334155; }
+.racikan-bahan-list { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.racikan-bahan { display: grid; gap: 8px; align-items: start; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px;
+    grid-template-columns: minmax(0, 1.6fr) 96px 110px minmax(0, 1.3fr) 36px; grid-template-areas: 'obat dosis satuan hasil hapus'; }
+.racikan-bahan-obat { grid-area: obat; min-width: 0; }
+.racikan-bahan-dosis { grid-area: dosis; }
+.racikan-bahan-satuan { grid-area: satuan; }
+.racikan-hasil { grid-area: hasil; font-size: 0.85rem; color: #334155; padding-top: 1.15rem; }
+.racikan-hasil strong { font-weight: 600; color: #1e293b; }
+.racikan-hasil-sub { display: block; font-size: 0.78rem; color: #64748b; }
+.racikan-hasil-galat { display: block; font-size: 0.78rem; font-weight: 600; color: #be123c; }
+.racikan-kekuatan { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; font-size: 0.8rem; color: #475569; }
+.racikan-kekuatan label { margin: 0; }
+.racikan-kekuatan .form-control { width: 80px; }
+.racikan-kekuatan .is-invalid { border-color: #be123c; }
+.racikan-mode { display: flex; }
+.racikan-mode label { flex: 1; position: relative; margin: 0; }
+.racikan-mode input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.racikan-mode span { display: flex; align-items: center; justify-content: center; min-height: 31px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.82rem; color: #334155; cursor: pointer; }
+.racikan-mode label:first-child span { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.racikan-mode label:last-child span { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; border-left: 0; }
+.racikan-mode input:checked + span { background: #f0fdf4; border-color: #15a362; color: #166534; font-weight: 600; }
+.racikan-mode input:focus-visible + span { outline: 2px solid #0d7a4a; outline-offset: 2px; }
+.racikan-btn-hapus { grid-area: hapus; align-self: center; color: #be123c; background: transparent; border: 0; width: 36px; height: 36px; }
+.racikan-btn-hapus:hover { background: #fff1f2; color: #be123c; }
+.racikan-btn-garis { background: #fff; color: #334155; border: 1px solid #cbd5e1; min-height: 36px; }
+.racikan-btn-garis:hover { border-color: #0d7a4a; color: #0d7a4a; }
+.racikan-btn-utama { background: #0d7a4a; border-color: #0d7a4a; color: #fff; min-height: 36px; }
+.racikan-btn-utama:hover, .racikan-btn-utama:focus-visible { background: #0a6440; border-color: #0a6440; color: #fff; }
+.racikan-btn-garis:focus-visible, .racikan-btn-hapus:focus-visible, .racikan-btn-utama:focus-visible { outline: 2px solid #0d7a4a; outline-offset: 2px; }
+.racikan-aksi { display: flex; justify-content: flex-end; gap: 8px; margin-top: 0.8rem; flex-wrap: wrap; }
+@media (max-width: 767.98px) {
+    .racikan-grid { grid-template-columns: minmax(0, 1fr); }
+    .racikan-bahan { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; grid-template-areas: 'obat obat hapus' 'dosis satuan satuan' 'hasil hasil hasil'; }
+    .racikan-hasil { padding-top: 0; }
+    .racikan-btn-hapus { width: 44px; height: 44px; }
+    .racikan-mode span, .racikan-btn-garis, .racikan-btn-utama, .racikan-aksi .btn, .racikan-form .form-control { min-height: 44px; }
+    .racikan-aksi .btn { flex: 1; }
+}
