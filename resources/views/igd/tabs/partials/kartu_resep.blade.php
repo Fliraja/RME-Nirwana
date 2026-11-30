@@ -1,4 +1,4 @@
-{{-- Kartu resep IGD: satu resep untuk obat/cairan yang sudah dipakai di IGD, BHP, dan obat pulang. --}}
+{{-- Kartu resep IGD: obat yang dipakai di IGD dan obat pulang, diminta ke apotek dalam satu resep. --}}
 @php
     $statusKelas = ['menunggu apotek' => 'igd-st-tunggu', 'diterima apotek' => 'igd-st-proses', 'diserahkan' => 'igd-st-hasil'];
     $angka = fn ($n) => rtrim(rtrim(number_format((float) $n, 2, ',', '.'), '0'), ',');
@@ -6,7 +6,7 @@
 <section class="ralan-card igd-kartu" aria-labelledby="igd-judul-resep">
     <div class="igd-kartu-kepala">
         <span class="igd-ikon" aria-hidden="true"><i class="fas fa-prescription-bottle-medical"></i></span>
-        <h3 class="igd-kartu-judul" id="igd-judul-resep">Resep, obat &amp; BHP <small>{{ $resep->count() }} resep</small></h3>
+        <h3 class="igd-kartu-judul" id="igd-judul-resep">Resep obat <small>{{ $resep->count() }} resep</small></h3>
         @unless($pesanTerkunci)
             <button type="button" class="btn btn-sm igd-btn-garis" data-bs-toggle="collapse" data-bs-target="#igd-form-resep"
                     aria-expanded="false" aria-controls="igd-form-resep">
@@ -26,11 +26,11 @@
 
         <form class="collapse igd-form" id="igd-form-resep" novalidate>
             <div class="igd-form-isi">
-                <p class="igd-bantu">Obat/cairan yang sudah dipakai di IGD, BHP, dan obat pulang masuk satu resep. Tulis "di IGD" bila meragukan.</p>
+                <p class="igd-bantu">Obat yang dipakai di IGD dan obat pulang.</p>
                 <div class="igd-resep-baris">
                     <div class="igd-resep-obat">
-                        <label class="igd-label" for="igd-select-obat">Obat / BHP</label>
-                        <select id="igd-select-obat" placeholder="Ketik nama obat atau BHP..."></select>
+                        <label class="igd-label" for="igd-select-obat">Obat</label>
+                        <select id="igd-select-obat" placeholder="Ketik nama obat..."></select>
                     </div>
                     <div class="igd-resep-jumlah">
                         <label class="igd-label" for="igd-jumlah-obat">Jumlah</label>
@@ -43,7 +43,6 @@
                 </div>
                 <div class="igd-chip-baris" role="group" aria-label="Isi cepat aturan pakai">
                     <button type="button" class="igd-chip-isi" data-aturan="di IGD">+ di IGD</button>
-                    <button type="button" class="igd-chip-isi" data-aturan="BHP">+ BHP</button>
                     <button type="button" class="btn btn-sm igd-btn-garis ms-auto" data-tambah-item>Tambah ke daftar</button>
                 </div>
                 <div class="igd-stok-peringatan" aria-live="polite"></div>
@@ -164,7 +163,7 @@
                 @endif
             </div>
         @empty
-            <p class="igd-kosong mb-0">Belum ada resep. Obat, cairan, dan BHP yang dipakai di IGD juga ditulis di sini supaya apotek bisa mencatatnya.</p>
+            <p class="igd-kosong mb-0">Belum ada resep. Obat yang dipakai di IGD juga diminta lewat resep ini.</p>
         @endforelse
     </div>
 </section>

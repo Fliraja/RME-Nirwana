@@ -209,7 +209,7 @@
         function tambah() {
             var j = parseFloat(String(inJumlah.value).replace(',', '.'));
             if (!dipilih) {
-                toast('error', 'Pilih obat atau BHP dulu.');
+                toast('error', 'Pilih obat dulu.');
                 ts && ts.focus();
                 return;
             }
