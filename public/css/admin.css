@@ -1598,6 +1598,7 @@ a:hover {
 .racikan-hasil strong { font-weight: 600; color: #1e293b; }
 .racikan-hasil-sub { display: block; font-size: 0.78rem; color: #64748b; }
 .racikan-hasil-galat { display: block; font-size: 0.78rem; font-weight: 600; color: #be123c; }
+.racikan-hasil-stok { display: block; font-size: 0.78rem; color: #92400e; }
 .racikan-kekuatan { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; font-size: 0.8rem; color: #475569; }
 .racikan-kekuatan label { margin: 0; }
 .racikan-kekuatan .form-control { width: 80px; }

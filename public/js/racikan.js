@@ -153,9 +153,14 @@
                 }
             }
             var p = pecahan(bagian);
+            var total = bagian * j;
             hasil.innerHTML = '<strong>' + teksPecahan(p) + ' ' + esc(sat) + '</strong> per ' + esc(per) +
                 (mode !== 'mg' && mg ? ' (' + id(mg) + ' mg)' : '') +
-                '<span class="racikan-hasil-sub">total ' + id(bagian * j) + ' ' + esc(sat) + ' untuk ' + j + ' ' + esc(per) + '</span>';
+                '<span class="racikan-hasil-sub">total ' + id(total) + ' ' + esc(sat) + ' untuk ' + j + ' ' + esc(per) + '</span>' +
+                // Sama dengan form obat biasa: peringatan, bukan penolakan (stok bisa bertambah sebelum apotek memvalidasi).
+                (li.stok !== null && li.stok !== undefined && total > li.stok
+                    ? '<span class="racikan-hasil-stok"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Melebihi stok apotek (' + id(li.stok) + ' ' + esc(sat) + '). Tetap bisa dikirim.</span>'
+                    : '');
             li.racikan = { p1: p[0], p2: p[1], kandungan: mg ? String(Math.round(mg * 100) / 100).slice(0, 10) : '' };
         }
 
@@ -184,6 +189,7 @@
             li.kode = data.id;
             li.nama = data.text;
             li.satuan = data.satuan || 'tab';
+            li.stok = isFinite(parseFloat(data.stok)) ? parseFloat(data.stok) : null;
             li.querySelectorAll('[data-sat-obat]').forEach(function (el) { el.textContent = li.satuan; });
             var k = kekuatanDariNama(data.text);
             var inK = li.querySelector('[data-kekuatan]');
