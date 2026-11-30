@@ -1581,7 +1581,8 @@ a:hover {
 }
 
 /* Form racikan bersama ralan, ranap, IGD (design.md bagian 14, partials/racikan_form.blade.php). */
-.racikan-form { background: #f8fafc; }
+/* Tata letak mengikuti lebar form, bukan layar: di ranap form ada di dalam kartu bersarang yang jauh lebih sempit dari layar. */
+.racikan-form { background: #f8fafc; container-type: inline-size; }
 .racikan-isi { padding: 0.8rem 1rem; }
 .racikan-label { display: block; font-size: 0.78rem; font-weight: 600; color: #64748b; margin-bottom: 2px; }
 .racikan-opsi { font-weight: 400; color: #64748b; font-size: 0.78rem; }
@@ -1617,11 +1618,18 @@ a:hover {
 .racikan-btn-utama:hover, .racikan-btn-utama:focus-visible { background: #0a6440; border-color: #0a6440; color: #fff; }
 .racikan-btn-garis:focus-visible, .racikan-btn-hapus:focus-visible, .racikan-btn-utama:focus-visible { outline: 2px solid #0d7a4a; outline-offset: 2px; }
 .racikan-aksi { display: flex; justify-content: flex-end; gap: 8px; margin-top: 0.8rem; flex-wrap: wrap; }
-@media (max-width: 767.98px) {
+@container (max-width: 640px) {
     .racikan-grid { grid-template-columns: minmax(0, 1fr); }
     .racikan-bahan { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; grid-template-areas: 'obat obat hapus' 'dosis satuan satuan' 'hasil hasil hasil'; }
     .racikan-hasil { padding-top: 0; }
+}
+@container (max-width: 300px) {
+    .racikan-bahan { grid-template-areas: 'obat obat hapus' 'dosis dosis dosis' 'satuan satuan satuan' 'hasil hasil hasil'; }
+}
+@media (max-width: 767.98px), (pointer: coarse) {
     .racikan-btn-hapus { width: 44px; height: 44px; }
     .racikan-mode span, .racikan-btn-garis, .racikan-btn-utama, .racikan-aksi .btn, .racikan-form .form-control { min-height: 44px; }
+}
+@media (max-width: 767.98px) {
     .racikan-aksi .btn { flex: 1; }
 }

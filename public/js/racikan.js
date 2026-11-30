@@ -163,7 +163,11 @@
             var per = satuanBentuk();
             form.querySelector('[data-satuan-jumlah]').textContent = per;
             form.querySelector('[data-judul-bahan]').textContent = 'dosis per ' + per;
-            Array.prototype.forEach.call(ul.children, hitung);
+            Array.prototype.forEach.call(ul.children, function (li, i) {
+                li.querySelector('.racikan-bahan-obat > .racikan-label').textContent = 'Bahan ' + (i + 1);
+                li.querySelector('[data-buang-bahan]').setAttribute('aria-label', 'Hapus bahan ' + (i + 1));
+                hitung(li);
+            });
             simpanDraf();
         }
 
