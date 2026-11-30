@@ -13,7 +13,7 @@
                     <div class="card-header bg-white border-bottom">
                         <h4 class="card-title mb-0">Detail Pasien</h4>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body px-2 px-sm-3">
                         <!-- Info Pasien -->
                         <div class="row mb-4">
                             <div class="col-md-6">
@@ -62,7 +62,7 @@
                             </div>
                         </div>
 
-                        <div class="bg-light rounded p-3">
+                        <div class="bg-light rounded p-1 p-sm-3">
                             <ul class="nav nav-tabs ralan-tabs border-0 mb-3" id="myTab" role="tablist">
                                 <li class="nav-item">
                                     <a class="nav-link active" id="riwayat-tab" data-bs-toggle="tab" href="#riwayat">
@@ -101,7 +101,7 @@
                                 </li>
                             </ul>
 
-                            <div class="tab-content ralan-panel p-3" id="myTabContent">
+                            <div class="tab-content ralan-panel p-2 p-sm-3" id="myTabContent">
                                 <div class="tab-pane fade show active" id="riwayat" role="tabpanel">
                                     @if(isset($riwayat))
                                         @include('riwayat.kunjungan', ['noRawatAktif' => $detailPasien->no_rawat, 'noRkmMedis' => $detailPasien->no_rkm_medis])

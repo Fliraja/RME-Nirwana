@@ -11,11 +11,11 @@
                 <div class="card-header bg-white border-bottom">
                     <h4 class="card-title mb-0">Detail Pasien Rawat Inap</h4>
                 </div>
-                <div class="card-body">
+                <div class="card-body px-2 px-sm-3">
                     <!-- Info Pasien -->
                     @include('ranap.partials.patient_header')
 
-                    <div class="bg-light rounded p-3">
+                    <div class="bg-light rounded p-1 p-sm-3">
                         <ul class="nav nav-tabs ralan-tabs border-0 mb-3" id="ranapTab" role="tablist">
                             <li class="nav-item">
                                 <a class="nav-link active" id="riwayat-tab" data-bs-toggle="tab" href="#riwayat">
@@ -54,7 +54,7 @@
                             </li>
                         </ul>
 
-                        <div class="tab-content ralan-panel p-3" id="ranapTabContent">
+                        <div class="tab-content ralan-panel p-2 p-sm-3" id="ranapTabContent">
                             {{-- Tab 1: Riwayat --}}
                             <div role="tabpanel" class="tab-pane fade show active" id="riwayat">
                                 <div id="content-riwayat">

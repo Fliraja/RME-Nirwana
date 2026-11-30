@@ -12,6 +12,7 @@ use App\Services\Resep\ResepService;
 use Illuminate\Http\Request;
 use App\Models\MasterAturanPakai;
 use App\Support\NomorUrut;
+use App\Http\Requests\StoreRacikanRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -73,31 +74,10 @@ class ResepController extends Controller
         });
     }
 
-    public function storeResepRacikan(Request $request)
+    public function storeResepRacikan(StoreRacikanRequest $request)
     {
-        $request->validate([
-            'no_rawat' => 'required',
-            'nama_racik' => 'required',
-            'kd_racik' => 'required',
-            'jml_dr' => 'required|numeric|min:1',
-            'aturan_racik' => 'required|string|max:' . self::ATURAN_MAKS,
-            'detail_obat'   => 'required|array|min:1',
-            'detail_obat.*.kode_brng' => 'required',
-            'detail_obat.*.p1'        => 'required|numeric',
-            'detail_obat.*.p2'        => 'required|numeric',
-            'detail_obat.*.kandungan' => 'required',
-            'detail_obat.*.jml'       => 'required|numeric',
-        ], self::pesanAturan('aturan_racik'));
-
         return $this->jalankan(function () use ($request) {
-            $hasil = $this->resep->tambahRacikan($request->no_rawat, [
-                'nama_racik'   => $request->nama_racik,
-                'kd_racik'     => $request->kd_racik,
-                'jml_dr'       => $request->jml_dr,
-                'aturan_pakai' => $request->aturan_racik,
-                'keterangan'   => $request->keterangan ?? '-',
-                'detail'       => $request->detail_obat,
-            ], Auth::user()->decrypted_id);
+            $hasil = $this->resep->tambahRacikan($request->no_rawat, $request->racikan(), Auth::user()->decrypted_id);
 
             return [
                 'status'   => 'success-racik',

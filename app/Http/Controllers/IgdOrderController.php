@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\OrderIgdTerkunci;
 use App\Exceptions\ResepTerkunci;
+use App\Http\Requests\StoreRacikanRequest;
 use App\Services\Igd\IgdOrderService;
 use App\Services\Ralan\LaboratoriumService;
 use App\Services\Ralan\RadiologiService;
@@ -105,28 +106,12 @@ class IgdOrderController extends Controller
         ] + $this->resep->tambahObat($data['no_rawat'], $items, session('decrypted_id')));
     }
 
-    public function simpanRacikan(Request $request)
+    public function simpanRacikan(StoreRacikanRequest $request)
     {
-        $data = $request->validate([
-            'no_rawat'           => 'required|string',
-            'nama_racik'         => 'required|string|max:100',
-            'kd_racik'           => 'required|string|exists:metode_racik,kd_racik',
-            'jml_dr'             => 'required|integer|min:1',
-            'aturan_pakai'       => 'required|string|max:150',
-            'keterangan'         => 'nullable|string|max:50',
-            'detail'             => 'required|array|min:1',
-            'detail.*.kode_brng' => 'required|string|max:15',
-            'detail.*.p1'        => 'required|numeric|gt:0',
-            'detail.*.p2'        => 'required|numeric|gt:0',
-            'detail.*.kandungan' => 'required|string|max:10',
-            'detail.*.jml'       => 'required|numeric|gt:0',
-        ]);
-        $data['keterangan'] = trim((string) ($data['keterangan'] ?? '')) ?: '-';
-
-        return $this->jalankan($data['no_rawat'], fn () => [
+        return $this->jalankan($request->no_rawat, fn () => [
             'status'  => 'success',
             'message' => 'Racikan masuk resep, menunggu apotek.',
-        ] + $this->resep->tambahRacikan($data['no_rawat'], $data, session('decrypted_id')));
+        ] + $this->resep->tambahRacikan($request->no_rawat, $request->racikan(), session('decrypted_id')));
     }
 
     public function hapusObat(Request $request, string $noResep, string $kodeBrng)

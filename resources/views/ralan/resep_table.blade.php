@@ -44,7 +44,7 @@
                         <i class="fas fa-mortar-pestle text-info" aria-hidden="true"></i> {{ $racik->nama_racik }}
                         <span class="badge bg-info text-white">{{ $racik->nm_racik ?? $racik->kd_racik }}</span>
                     </td>
-                    <td class="text-center fw-bold">{{ $racik->jml_dr }}</td>
+                    <td class="text-center fw-bold">{{ $racik->jml_dr }} {{ \App\Support\RacikanFormat::satuan($racik->nm_racik) }}</td>
                     <td class="fw-bold">{{ $racik->aturan_pakai }}</td>
                     <td class="text-center">
                         @unless($resep->divalidasi || $pesanKunci)
@@ -56,9 +56,7 @@
                 </tr>
                 @foreach($racik->detail as $detail)
                 <tr class="table-sm">
-                    <td style="padding-left: 30px;" class="text-muted">- {{ $detail->nama_brng }}</td>
-                    <td class="text-center text-muted small">{{ $angka($detail->jml) }}</td>
-                    <td colspan="2" class="text-muted small">Dosis per bungkus {{ $detail->kandungan }}</td>
+                    <td colspan="4" style="padding-left: 30px;" class="text-muted small">- {{ \App\Support\RacikanFormat::bahan($detail) }}</td>
                 </tr>
                 @endforeach
                 @endforeach

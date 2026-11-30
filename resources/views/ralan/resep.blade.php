@@ -77,86 +77,13 @@
             </div>
 
             <div class="tab-pane fade" id="resep-racikan" role="tabpanel">
-                <div id="formResepRacikan">
-                    @csrf
-                    <input type="hidden" name="no_rawat" value="{{ $pasien->no_rawat }}">
-                    
-                    <div class="card border mb-3">
-                        <div class="card-header bg-light py-2 fw-semibold">
-                            <i class="fas fa-mortar-pestle me-1"></i> Informasi Racikan
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <label class="small fw-bold">Nama Racikan <span class="text-danger">*</span></label>
-                                    <input type="text" name="nama_racik" class="form-control form-control-sm" placeholder="Contoh: Racikan Flu">
-                                </div>
-                                <div class="col-md-2">
-                                    <label class="small fw-bold">Metode <span class="text-danger">*</span></label>
-                                    <select name="kd_racik" class="form-control form-control-sm">
-                                        @foreach($masterMetode as $m)
-                                            <option value="{{ $m->kd_racik }}">{{ $m->nm_racik }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="col-md-2">
-                                    <label class="small fw-bold">Jml Racik <span class="text-danger">*</span></label>
-                                    <input type="number" name="jml_dr" id="jml_dr" class="form-control form-control-sm" value="10" min="1">
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="small fw-bold" for="ralan-aturan-racik">Aturan Pakai <span class="text-danger">*</span></label>
-                                    <select name="aturan_racik" id="ralan-aturan-racik" class="form-control form-control-sm select2-aturan-racik" style="width:100%">
-                                        <option value=""></option>
-                                        @foreach($masterAturan as $atp)
-                                            <option value="{{ $atp->aturan }}">{{ $atp->aturan }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
+                <div class="ralan-card mb-3">
+                    <div class="ralan-card-head">
+                        <span><i class="fas fa-mortar-pestle me-2 text-success" aria-hidden="true"></i>Resep racikan</span>
                     </div>
-
-                    <div class="card border-secondary mb-3">
-                        <div class="card-header bg-light py-2 fw-semibold d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-list me-1"></i> Komposisi Obat Racikan</span>
-                            <button type="button" class="btn btn-warning btn-sm" id="btnTambahBarisObat">
-                                <i class="fas fa-plus me-1"></i> Tambah Baris
-                            </button>
-                        </div>
-                        <div class="card-body p-0">
-                            <div class="table-responsive">
-                                <table class="table table-bordered table-hover mb-0" id="tableKomposisi">
-                                    <thead class="bg-light">
-                                        <tr class="small text-center">
-                                            <th width="35%">Nama Obat</th>
-                                            <th width="10%">P1</th>
-                                            <th width="10%">P2</th>
-                                            <th width="20%">Kandungan</th>
-                                            <th width="15%">Jml Stok</th>
-                                            <th width="10%">Aksi</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr class="text-center text-muted">
-                                            <td colspan="6" class="py-3">
-                                                <i class="fas fa-info-circle me-1"></i> 
-                                                Belum ada komposisi obat. Klik tombol "Tambah Baris" untuk menambahkan.
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex gap-2">
-                        <button type="button" id="btnSimpanRacikan" class="btn btn-success text-white">
-                            <i class="fas fa-save me-1"></i> Simpan Resep Racikan
-                        </button>
-                        <button type="button" class="btn btn-secondary" onclick="resetFormRacikan()">
-                            <i class="fas fa-redo me-1"></i> Reset Form
-                        </button>
-                    </div>
+                    @include('partials.racikan_form', [
+                        'idAwal' => 'ralan', 'metodeRacik' => $masterMetode, 'aturanPakai' => $masterAturan->pluck('aturan'),
+                    ])
                 </div>
             </div>
         </div>

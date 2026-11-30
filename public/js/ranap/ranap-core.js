@@ -649,21 +649,21 @@ function loadResep(forceReload = false) {
         loadedTabs.resep = true;
         loadingTabs.resep = false;
         initResepHandlers();
+        window.Racikan && Racikan.pasang(document.getElementById('ranap-form-racikan'), {
+            noRawat: currentNoRawat,
+            urlSimpan: ranapUrl('/ranap/store-resep-racikan'),
+            urlCariObat: ranapUrl('/ralan/search-obat'),
+            setelahTersimpan: function (res) {
+                tampilkanSukses(res.message || 'Resep racikan berhasil ditambahkan');
+                reloadRanapTable('resep');
+            }
+        });
     }).fail(function(xhr) {
         loadingTabs.resep = false;
         if (!loadedTabs.resep) $('#content-resep').html('<div class="alert alert-danger">Gagal memuat resep (HTTP ' + xhr.status + ').</div>');
     }).always(function() {
         jalankanReloadTertunda('resep', loadResep);
     });
-}
-
-function resetFormRacikanRanap() {
-    var $tab = $('#content-resep');
-    $tab.find('input[name="nama_racik"], input[name="keterangan"]').val('');
-    $tab.find('select[name="kd_racik"]').prop('selectedIndex', 0);
-    $tab.find('input[name="jml_dr"]').val(10);
-    clearRemoteSelect('#ranap-aturan-racik');
-    kosongkanStaging('#staging-bahan-racik');
 }
 
 function escRanap(s) { return $('<div>').text(s == null ? '' : String(s)).html(); }
@@ -684,15 +684,8 @@ function initResepHandlers() {
         placeholder: 'Ketik nama obat / kode...'
     });
 
-    var tsBahanRacik = initRemoteSelect('#racik_kode_brng', {
-        url: ranapUrl('/ralan/search-obat'),
-        daftar: 'daftar obat',
-        placeholder: 'Ketik nama bahan obat...'
-    });
-
     // Aturan pakai: pilih dari master atau ketik baru (public/js/aturan-pakai.js, sama dengan ralan).
     var tsAturan = AturanPakai.pasang(document.getElementById('ranap-aturan-obat'));
-    var tsAturanRacik = AturanPakai.pasang(document.getElementById('ranap-aturan-racik'));
 
     $('#btnTambahObat').off('click').on('click', function() {
         if (!tsObat || !tsObat.getValue()) {
@@ -761,93 +754,6 @@ function initResepHandlers() {
             error: function(xhr) {
                 $btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Simpan Resep Obat Ranap');
                 tampilkanError(xhr.responseJSON ? xhr.responseJSON.message : 'Gagal menyimpan resep.');
-            }
-        });
-    });
-
-    $('#btnTambahBahanRacik').off('click').on('click', function() {
-        if (!tsBahanRacik || !tsBahanRacik.getValue()) {
-            tampilkanError('Pilih bahan obat racikan.');
-            return;
-        }
-        var kode = tsBahanRacik.getValue();
-        var nama = tsBahanRacik.options[kode] ? tsBahanRacik.options[kode].text : kode;
-        var p1 = $('#racik_p1').val() || 1;
-        var p2 = $('#racik_p2').val() || 1;
-        var kandungan = $('#racik_kandungan').val() || '-';
-        var jml = $('#racik_jml').val() || 1;
-
-        $('#staging-bahan-racik .staging-empty').remove();
-        var row = '<tr>' +
-            '<td><span class="fw-semibold">' + escRanap(nama) + '</span><input type="hidden" class="racik-stg-kode" value="' + escRanap(kode) + '"></td>' +
-            '<td class="text-center">' + escRanap(p1) + '/' + escRanap(p2) + '<input type="hidden" class="racik-stg-p1" value="' + escRanap(p1) + '"><input type="hidden" class="racik-stg-p2" value="' + escRanap(p2) + '"></td>' +
-            '<td><input type="text" class="form-control form-control-sm racik-stg-kandungan" value="' + escRanap(kandungan) + '"></td>' +
-            '<td><input type="number" class="form-control form-control-sm racik-stg-jml" value="' + escRanap(jml) + '" step="any"></td>' +
-            '<td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger border-0 btn-remove-row"><i class="fas fa-times"></i></button></td>' +
-            '</tr>';
-        $('#staging-bahan-racik').append(row);
-        tsBahanRacik.clear();
-        $('#racik_kandungan').val('');
-        $('#racik_jml').val(1);
-    });
-
-    $('#btnSimpanResepRacikan').off('click').on('click', function() {
-        var namaRacik = $('input[name="nama_racik"]').val();
-        var kdRacik = $('select[name="kd_racik"]').val();
-        var jmlDr = $('input[name="jml_dr"]').val();
-        var aturanRacik = tsAturanRacik ? tsAturanRacik.getValue() : $('#ranap-aturan-racik').val();
-        var keterangan = $('input[name="keterangan"]').val();
-
-        if (!namaRacik) {
-            tampilkanError('Nama racikan wajib diisi.');
-            return;
-        }
-        if (!aturanRacik) {
-            tampilkanError('Aturan pakai racikan wajib diisi.');
-            return;
-        }
-
-        var detailBahan = [];
-        $('#staging-bahan-racik tr:not(.staging-empty)').each(function() {
-            detailBahan.push({
-                kode_brng: $(this).find('.racik-stg-kode').val(),
-                p1: $(this).find('.racik-stg-p1').val(),
-                p2: $(this).find('.racik-stg-p2').val(),
-                kandungan: $(this).find('.racik-stg-kandungan').val(),
-                jml: $(this).find('.racik-stg-jml').val()
-            });
-        });
-
-        if (detailBahan.length === 0) {
-            tampilkanError('Tambahkan minimal 1 bahan obat ke dalam racikan.');
-            return;
-        }
-
-        var $btn = $(this);
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
-
-        $.ajax({
-            url: ranapUrl('/ranap/store-resep-racikan'),
-            type: 'POST',
-            data: {
-                _token: window.RANAP.csrfToken,
-                no_rawat: currentNoRawat,
-                nama_racik: namaRacik,
-                kd_racik: kdRacik,
-                jml_dr: jmlDr,
-                aturan_racik: aturanRacik,
-                keterangan: keterangan,
-                detail_obat: detailBahan
-            },
-            success: function(res) {
-                $btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Simpan Resep Racikan Ranap');
-                tampilkanSukses(res.message);
-                resetFormRacikanRanap();
-                reloadRanapTable('resep');
-            },
-            error: function(xhr) {
-                $btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Simpan Resep Racikan Ranap');
-                tampilkanError(xhr.responseJSON ? xhr.responseJSON.message : 'Gagal menyimpan racikan.');
             }
         });
     });

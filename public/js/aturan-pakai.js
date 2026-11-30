@@ -27,6 +27,9 @@
                 },
                 maxItems: 1,
                 persist: false,
+                // Bawaan Tom Select 2.3 menunda penyaringan 300 ms; Enter yang cepat lalu memilih opsi lama
+                // yang masih tersorot (mis. "-"). Daftar master pendek, jadi disaring langsung.
+                refreshThrottle: 0,
                 placeholder: 'Pilih atau ketik aturan pakai',
                 render: {
                     option_create: function (data, escape) {
