@@ -57,10 +57,12 @@ class ObatDiberikan
                 $kunci('r')($j);
                 $j->on('r.no_racik', '=', 'dr.no_racik');
             })
+            ->leftJoin('metode_racik as m', 'm.kd_racik', '=', 'r.kd_racik')
             ->orderBy('d.tgl_perawatan')->orderBy('d.jam')->orderBy('b.nama_brng')
             ->select([
                 'd.tgl_perawatan', 'd.jam', 'd.kode_brng', 'b.nama_brng', 'd.jml', 'b.kode_sat', 'd.status',
                 'g.nama as golongan', 'a.aturan', 'dr.no_racik', 'r.nama_racik', 'r.aturan_pakai as aturan_racik',
+                'r.jml_dr as jml_racik', 'm.nm_racik',
             ]);
     }
 
@@ -78,6 +80,8 @@ class ObatDiberikan
             'racikan'       => $r->no_racik !== null,
             'no_racik'      => $r->no_racik,
             'nama_racik'    => $r->nama_racik,
+            'jml_racik'     => $r->jml_racik !== null ? (int) $r->jml_racik : null,
+            'nm_racik'      => $r->nm_racik,
             'aturan'        => self::isi($r->no_racik !== null ? $r->aturan_racik : $r->aturan),
         ]);
     }

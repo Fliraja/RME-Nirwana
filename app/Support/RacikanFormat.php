@@ -31,6 +31,35 @@ final class RacikanFormat
         return trim((string) $d->nama_brng) . " {$dosis} · total " . self::angka((float) $d->jml) . " {$sat}";
     }
 
+    /**
+     * Bahan racikan yang sudah diberikan apotek: Khanza hanya menyimpan total (detail_pemberian_obat.jml),
+     * jadi bagian per bungkus dihitung balik dari jumlah racikan (obat_racikan.jml_dr).
+     */
+    public static function bahanDiberikan(string $nama, float $jml, string $sat, int $jmlRacik): string
+    {
+        $nama = trim($nama);
+        $sat = trim($sat);
+        $total = 'total ' . self::angka($jml) . " {$sat}";
+        if ($jmlRacik <= 0) {
+            return "{$nama} {$total}";
+        }
+
+        return "{$nama} " . self::pecahanDesimal($jml / $jmlRacik) . " {$sat} · {$total}";
+    }
+
+    /** Desimal ke pecahan sederhana berpenyebut sampai 12 (sama dengan racikan.js), selain itu desimal. */
+    public static function pecahanDesimal(float $x): string
+    {
+        for ($p2 = 1; $p2 <= 12; $p2++) {
+            $p1 = $x * $p2;
+            if (abs($p1 - round($p1)) < 1e-6 && round($p1) > 0) {
+                return self::pecahan(round($p1), $p2);
+            }
+        }
+
+        return self::angka($x);
+    }
+
     /** "1/2" bila keduanya bilangan bulat, selain itu hasil bagi dengan koma ("0,5"). */
     public static function pecahan(float $p1, float $p2): string
     {

@@ -82,12 +82,18 @@
                             @php $d = $grup->first(); @endphp
                             <li class="igd-item">
                                 @if($d['racikan'])
-                                    <span class="igd-item-nama">{{ $d['nama_racik'] }} <small>(racikan: {{ $grup->pluck('nama_brng')->implode(', ') }})</small></span>
+                                    <span class="igd-item-nama">{{ $d['nama_racik'] }} <small>({{ $d['nm_racik'] ?? 'racikan' }})</small></span>
+                                    <span class="igd-item-jml">{{ $d['jml_racik'] }} {{ \App\Support\RacikanFormat::satuan($d['nm_racik']) }}</span>
                                 @else
                                     <span class="igd-item-nama">{{ $d['nama_brng'] }}</span>
                                     <span class="igd-item-jml">{{ $angka($d['jml']) }} {{ $d['satuan'] }}</span>
                                 @endif
                                 <span class="igd-item-aturan">{{ $d['aturan'] ?? '' }}</span>
+                                @if($d['racikan'])
+                                    <ul class="igd-racik-bahan">
+                                        @foreach($grup as $b)<li>{{ \App\Support\RacikanFormat::bahanDiberikan($b['nama_brng'], (float) $b['jml'], $b['satuan'], (int) $b['jml_racik']) }}</li>@endforeach
+                                    </ul>
+                                @endif
                             </li>
                         @endforeach
                     </ul>
