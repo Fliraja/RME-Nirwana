@@ -101,6 +101,7 @@ Setiap bagian yang memuat data punya:
 - Tab ralan sudah bergulir horizontal di layar sempit; isi tab tidak boleh membuat halaman bergulir horizontal.
 - Di bawah 768px: kartu bertumpuk satu kolom, label ringkasan pindah ke atas isinya, tombol kepala kartu turun ke baris sendiri.
 - Target sentuh minimal 44px untuk tombol dan pilihan radio.
+- Halaman pasien ralan dan ranap (kartu → bingkai abu → panel tab): di bawah 576px padding dirapatkan (`card-body px-2`, bingkai `p-1`, panel tab `p-2`) supaya isi tab di layar 360px selebar ±280px, bukan ±230px. Dari 576px ke atas tetap `p-3`.
 - Resume ranap: tablet tegak (768px) adalah acuan utama. Kartu isian satu kolom di semua lebar; di bawah 576px badge sumber referensi pindah ke baris sendiri di atas teksnya, dan bilah simpan menumpuk tombol selebar penuh.
 
 ## 9. Gerak
