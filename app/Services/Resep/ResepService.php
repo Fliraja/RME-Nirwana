@@ -45,9 +45,13 @@ class ResepService
         });
     }
 
+    private const NO_RACIK_MAKS = 99;
+
     /**
+     * Jumlah bahan dihitung di sini dari bagian per bungkus (p1/p2) x jumlah racikan; nilai jml dari klien diabaikan.
+     *
      * @param array{nama_racik: string, kd_racik: string, jml_dr: int, aturan_pakai: string, keterangan?: string,
-     *              detail: array<int, array{kode_brng: string, p1: float, p2: float, kandungan: string, jml: float}>} $racikan
+     *              detail: array<int, array{kode_brng: string, p1: float, p2: float, kandungan?: string}>} $racikan
      */
     public function tambahRacikan(string $noRawat, array $racikan, string $kdDokter): array
     {
@@ -55,11 +59,16 @@ class ResepService
         $this->tolakGanda($kode, 'ada lebih dari sekali di bahan racikan. Satukan dosisnya di satu baris.');
         $this->pastikanAdaStok($kode);
 
-        return NomorUrut::denganRetry(function () use ($noRawat, $racikan, $kdDokter) {
+        return NomorUrut::denganRetry(function () use ($noRawat, $racikan, $kdDokter, $kode) {
             $noResep = $this->resepTerbuka($noRawat, $kdDokter);
+            $this->pastikanBelumAdaDiResep($noResep, $kode);
             $this->simpanAturan($racikan['aturan_pakai']);
 
-            $noRacik = (int) DB::table('resep_dokter_racikan')->where('no_resep', $noResep)->max('no_racik') + 1;
+            // no_racik varchar(2): MAX() teks menganggap "9" > "10".
+            $noRacik = (int) DB::table('resep_dokter_racikan')->where('no_resep', $noResep)->max(DB::raw('CAST(no_racik AS UNSIGNED)')) + 1;
+            if ($noRacik > self::NO_RACIK_MAKS) {
+                throw new ResepTerkunci('Resep ini sudah berisi 99 racikan.');
+            }
 
             DB::table('resep_dokter_racikan')->insert([
                 'no_resep'     => $noResep,
@@ -78,8 +87,8 @@ class ResepService
                     'kode_brng' => $d['kode_brng'],
                     'p1'        => $d['p1'],
                     'p2'        => $d['p2'],
-                    'kandungan' => $d['kandungan'],
-                    'jml'       => $d['jml'],
+                    'kandungan' => (string) ($d['kandungan'] ?? ''),
+                    'jml'       => round($d['p1'] / $d['p2'] * $racikan['jml_dr'], 2),
                 ]);
             }
 
@@ -90,9 +99,21 @@ class ResepService
     /**
      * Resep terbuka dipakai bersama semua dokter selama pasien di IGD; obat yang sama dari dokter lain
      * tidak boleh menimpa jumlah dan aturan order sebelumnya (mis. "1 di IGD" tertimpa "10, 3x1").
+     * Barang juga hanya boleh sekali di antara obat biasa dan semua bahan racikan, karena pemberian obat
+     * Khanza (detail_pemberian_obat) hanya menampung satu baris per barang dalam satu validasi.
      */
     private function pastikanBelumAdaDiResep(string $noResep, array $kode): void
     {
+        $bahan = DB::table('resep_dokter_racikan_detail as d')
+            ->join('resep_dokter_racikan as r', fn ($j) => $j->on('r.no_resep', '=', 'd.no_resep')->on('r.no_racik', '=', 'd.no_racik'))
+            ->join('databarang as b', 'b.kode_brng', '=', 'd.kode_brng')
+            ->where('d.no_resep', $noResep)->whereIn('d.kode_brng', $kode)
+            ->get(['b.nama_brng', 'r.nama_racik']);
+        if ($bahan->isNotEmpty()) {
+            $daftar = $bahan->map(fn ($b) => trim($b->nama_brng) . ' sudah ada di racikan ' . trim($b->nama_racik))->implode('; ');
+            throw new ResepTerkunci("{$daftar}. Hapus racikan itu dulu bila perlu diubah.");
+        }
+
         $ada = DB::table('resep_dokter as rd')
             ->join('databarang as b', 'b.kode_brng', '=', 'rd.kode_brng')
             ->where('rd.no_resep', $noResep)->whereIn('rd.kode_brng', $kode)

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreRacikanRequest;
 use App\Models\Dokter;
 use App\Models\MasterAturanPakai;
 use App\Models\PermintaanLab;
@@ -326,7 +327,7 @@ class RanapController extends Controller
         return $this->resepController->storeResepObat($request);
     }
 
-    public function storeResepRacikan(Request $request)
+    public function storeResepRacikan(StoreRacikanRequest $request)
     {
         return $this->resepController->storeResepRacikan($request);
     }
