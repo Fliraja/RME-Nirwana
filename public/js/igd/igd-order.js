@@ -7,7 +7,7 @@
 
     function toast(ikon, teks) {
         if (window.Swal) {
-            Swal.fire({ toast: true, position: 'top-end', icon: ikon, title: teks, showConfirmButton: false, timer: ikon === 'success' ? 2500 : 6000 });
+            Swal.fire({ toast: true, position: 'top-end', icon: ikon, titleText: teks, showConfirmButton: false, timer: ikon === 'success' ? 2500 : 6000 });
         } else {
             alert(teks);
         }
