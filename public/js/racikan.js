@@ -91,7 +91,7 @@
 
     function pasang(form, opsi) {
         if (!form || form.dataset.racikanTerpasang) {
-            return;
+            return { adaDraf: false };
         }
         form.dataset.racikanTerpasang = '1';
         opsi = opsi || {};
@@ -292,7 +292,7 @@
             var d = bacaDraf();
             if (!d) {
                 tambahBahan();
-                return;
+                return false;
             }
             memulihkan = true;
             form.querySelector('[name="nama_racik"]').value = d.nama || '';
@@ -306,6 +306,7 @@
             }
             memulihkan = false;
             (d.bahan && d.bahan.length ? d.bahan : [null]).forEach(function (b) { tambahBahan(b); });
+            return true;
         }
 
         /* Bahan pertama yang belum lengkap: fokus ke isiannya dan kembalikan pesannya. */
@@ -407,8 +408,10 @@
             });
         });
 
-        pulihkan();
+        var adaDraf = pulihkan();
         semua();
+
+        return { adaDraf: adaDraf };
     }
 
     window.Racikan = { pasang: pasang, angka: angka, pecahan: pecahan, kekuatanDariNama: kekuatanDariNama };

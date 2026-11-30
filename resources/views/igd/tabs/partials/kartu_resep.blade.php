@@ -58,37 +58,10 @@
             </div>
         </form>
 
-        <form class="collapse igd-form" id="igd-form-racikan" novalidate>
-            <div class="igd-form-isi">
-                <div class="row g-2">
-                    <div class="col-md-5">
-                        <label class="igd-label" for="igd-racik-nama">Nama racikan</label>
-                        <input type="text" id="igd-racik-nama" maxlength="100" class="form-control form-control-sm" placeholder="Contoh: puyer batuk">
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <label class="igd-label" for="igd-racik-metode">Bentuk</label>
-                        <select id="igd-racik-metode" class="form-select form-select-sm">
-                            @foreach($metodeRacik as $m)<option value="{{ $m->kd_racik }}">{{ $m->nm_racik }}</option>@endforeach
-                        </select>
-                    </div>
-                    <div class="col-6 col-md-4">
-                        <label class="igd-label" for="igd-racik-jumlah">Jumlah (bungkus/botol)</label>
-                        <input type="number" id="igd-racik-jumlah" min="1" step="1" value="10" class="form-control form-control-sm" inputmode="numeric">
-                    </div>
-                    <div class="col-12">
-                        <label class="igd-label" for="igd-racik-aturan">Aturan pakai</label>
-                        <input type="text" id="igd-racik-aturan" maxlength="150" list="igd-aturan-daftar" class="form-control form-control-sm" placeholder="Contoh: 3x1 bungkus">
-                    </div>
-                </div>
-                <div class="igd-label mt-2">Bahan (dosis per bungkus, contoh 1/3 atau 0,5)</div>
-                <ul class="igd-bahan-list"></ul>
-                <button type="button" class="btn btn-sm igd-btn-garis" data-tambah-bahan><i class="fas fa-plus" aria-hidden="true"></i> Tambah bahan</button>
-                <div class="igd-form-aksi">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#igd-form-racikan">Tutup</button>
-                    <button type="submit" class="btn btn-sm igd-btn-utama">Kirim racikan</button>
-                </div>
-            </div>
-        </form>
+        @include('partials.racikan_form', [
+            'idAwal' => 'igd', 'kelasForm' => 'collapse igd-form', 'tutupTarget' => '#igd-form-racikan',
+            'metodeRacik' => $metodeRacik, 'aturanPakai' => $aturanPakai,
+        ])
     @endunless
 
     <div class="igd-kartu-badan">

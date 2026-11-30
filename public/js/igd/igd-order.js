@@ -130,7 +130,7 @@
         });
     }
 
-    /* ===== Resep: daftar tunggu item lalu kirim sekali, racikan dengan bahan ===== */
+    /* ===== Resep: daftar tunggu item lalu kirim sekali; racikan memakai public/js/racikan.js ===== */
 
     function escapeHtml(t) {
         return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
@@ -273,109 +273,6 @@
         });
     }
 
-    /* Dosis per bungkus: "1/3", "0,5", atau "2". Jumlah bahan = dosis x jumlah racikan (rumus ralan). */
-    function bacaDosis(teks) {
-        var t = String(teks || '').trim().replace(',', '.');
-        var m = t.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
-        if (m) {
-            return { p1: parseFloat(m[1]), p2: parseFloat(m[2]) };
-        }
-        var n = parseFloat(t);
-        return n > 0 && /^\d+(\.\d+)?$/.test(t) ? { p1: n, p2: 1 } : null;
-    }
-
-    function pasangRacikan(form) {
-        var ul = form.querySelector('.igd-bahan-list');
-        var inJml = form.querySelector('#igd-racik-jumlah');
-        var urut = 0;
-
-        function hitung(li) {
-            var d = bacaDosis(li.querySelector('[data-dosis]').value);
-            var j = parseInt(inJml.value, 10) || 0;
-            li.querySelector('[data-hasil]').textContent = d && j && li.kode ? '= ' + angkaId(d.p1 / d.p2 * j) + ' ' + (li.satuan || '') : '';
-        }
-
-        function tambahBahan() {
-            urut++;
-            var li = document.createElement('li');
-            li.className = 'igd-bahan';
-            li.innerHTML = '<div class="igd-bahan-obat"><label class="visually-hidden" for="igd-bahan-' + urut + '">Bahan ' + urut + '</label>' +
-                '<select id="igd-bahan-' + urut + '" placeholder="Ketik nama bahan..."></select></div>' +
-                '<div class="igd-bahan-dosis"><label class="visually-hidden" for="igd-dosis-' + urut + '">Dosis per bungkus bahan ' + urut + '</label>' +
-                '<input type="text" id="igd-dosis-' + urut + '" data-dosis maxlength="10" class="form-control form-control-sm" placeholder="1/3"></div>' +
-                '<span class="igd-bahan-hasil" data-hasil></span>' +
-                '<button type="button" class="btn btn-sm igd-btn-hapus" data-buang-bahan aria-label="Hapus bahan ' + urut + '"><i class="fas fa-xmark" aria-hidden="true"></i></button>';
-            ul.appendChild(li);
-            li.ts = pilihanObat(li.querySelector('select'), function (opsi) {
-                // Bahan yang sama dua kali ditolak Khanza; arahkan dokter ke baris yang sudah ada.
-                var lama = Array.prototype.find.call(ul.querySelectorAll('.igd-bahan'), function (x) {
-                    return x !== li && x.kode === opsi.id;
-                });
-                if (lama) {
-                    li.kode = null;
-                    li.satuan = '';
-                    setTimeout(function () { li.ts.clear(true); });
-                    toast('warning', opsi.text + ' sudah ada di daftar bahan. Ubah dosisnya di baris itu.');
-                    lama.querySelector('[data-dosis]').focus();
-                    hitung(li);
-                    return;
-                }
-                li.kode = opsi.id;
-                li.satuan = opsi.satuan || '';
-                li.querySelector('[data-dosis]').focus();
-                hitung(li);
-            }, function () {
-                li.kode = null;
-                li.satuan = '';
-                hitung(li);
-            });
-            li.querySelector('[data-dosis]').addEventListener('input', function () { hitung(li); });
-        }
-
-        inJml.addEventListener('input', function () { ul.querySelectorAll('.igd-bahan').forEach(hitung); });
-        form.addEventListener('click', function (e) {
-            if (e.target.closest('[data-tambah-bahan]')) {
-                tambahBahan();
-            }
-            var b = e.target.closest('[data-buang-bahan]');
-            b && b.closest('.igd-bahan').remove();
-        });
-        tambahBahan();
-
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            var jml = parseInt(inJml.value, 10);
-            var nama = form.querySelector('#igd-racik-nama').value.trim();
-            var aturan = form.querySelector('#igd-racik-aturan').value.trim();
-            if (!nama || !aturan || !(jml >= 1)) {
-                toast('error', 'Isi nama racikan, jumlah, dan aturan pakai.');
-                return;
-            }
-            var detail = [];
-            var salah = null;
-            ul.querySelectorAll('.igd-bahan').forEach(function (li) {
-                var dosisTeks = li.querySelector('[data-dosis]').value.trim();
-                var d = bacaDosis(dosisTeks);
-                if (!li.kode || !d) {
-                    salah = salah || 'Setiap bahan perlu obat dan dosis per bungkus (contoh 1/3 atau 0,5).';
-                    return;
-                }
-                detail.push({ kode_brng: li.kode, p1: d.p1, p2: d.p2, kandungan: dosisTeks, jml: Math.round(d.p1 / d.p2 * jml * 100) / 100 });
-            });
-            if (salah || !detail.length) {
-                toast('error', salah || 'Tambahkan minimal satu bahan.');
-                return;
-            }
-            var btn = form.querySelector('[type="submit"]');
-            btn.disabled = true;
-            kirim(cfg.routes.simpanRacikan, 'POST', {
-                no_rawat: cfg.noRawat, nama_racik: nama, kd_racik: form.querySelector('#igd-racik-metode').value,
-                jml_dr: jml, aturan_pakai: aturan, keterangan: '', detail: detail
-            }).then(function (res) { setelahBerubah(res.message || 'Racikan terkirim.'); })
-              .catch(function (err) { btn.disabled = false; toast('error', err.message); });
-        });
-    }
-
     function hapusResep(tombol) {
         var jenis = tombol.dataset.hapusResep;
         var lanjut = window.Swal
@@ -427,7 +324,17 @@
         var formResep = akar.querySelector('#igd-form-resep');
         formResep && pasangResep(formResep);
         var formRacik = akar.querySelector('#igd-form-racikan');
-        formRacik && pasangRacikan(formRacik);
+        var racik = window.Racikan && Racikan.pasang(formRacik, {
+            noRawat: cfg.noRawat,
+            urlSimpan: cfg.routes.simpanRacikan,
+            urlCariObat: cfg.routes.cariObat,
+            kirim: function (url, data) { return kirim(url, 'POST', data); },
+            setelahTersimpan: function (res) { setelahBerubah(res.message || 'Racikan terkirim.'); }
+        });
+        // Draf racikan yang belum dikirim (mis. tab dimuat ulang setelah kirim obat biasa) langsung terlihat.
+        if (racik && racik.adaDraf && window.bootstrap) {
+            bootstrap.Collapse.getOrCreateInstance(formRacik, { toggle: false }).show();
+        }
 
         akar.addEventListener('click', function (ev) {
             var t = ev.target.closest('[data-hapus-order]');
