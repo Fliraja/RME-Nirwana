@@ -2,7 +2,6 @@
  * Route & CSRF disuntik dari blade lewat window.RALAN (lihat bootstrap inline di index.blade.php).
  * Variabel global: currentNoRawat, currentSafeNoRawat (didefinisikan di bootstrap). */
 
-let rowCount = 0;
 
 function ralanUrl(path) {
     const base = (window.RALAN && window.RALAN.baseUrl) ? window.RALAN.baseUrl.replace(/\/+$/, '') : '';
@@ -187,7 +186,18 @@ function loadResep(forceReload = false) {
             $('#content-resep').html(data);
             loadedTabs.resep = true;
             loadingTabs.resep = false;
-            setTimeout(function() { initSelect2(); }, 100);
+            setTimeout(function() {
+                initSelect2();
+                window.Racikan && Racikan.pasang(document.getElementById('ralan-form-racikan'), {
+                    noRawat: currentNoRawat,
+                    urlSimpan: window.RALAN.routes.storeResepRacikan,
+                    urlCariObat: window.RALAN.routes.searchObat,
+                    setelahTersimpan: function (res) {
+                        tampilkanSukses(res.message || 'Resep racikan berhasil disimpan');
+                        reloadResepTable();
+                    }
+                });
+            }, 100);
         },
         error: function(xhr) {
             console.error('[RALAN] Failed Resep:', xhr.status, xhr.statusText, xhr.responseText);
@@ -386,7 +396,6 @@ function initSelect2() {
         placeholder: 'Ketik Nama Obat / Kode Obat...'
     });
     AturanPakai.pasang(document.querySelector('.select2-aturan'));
-    AturanPakai.pasang(document.querySelector('.select2-aturan-racik'));
 }
 
 function initSelect2Lab() {
@@ -645,48 +654,6 @@ function resetFormUmum() {
     clearRemoteSelect('.select2-aturan');
 }
 
-function resetFormRacikan() {
-    var form = $('#formResepRacikan');
-    form.find('input[name="nama_racik"]').val('');
-    form.find('select[name="kd_racik"]').prop('selectedIndex', 0);
-    form.find('input[name="jml_dr"]').val('10');
-    clearRemoteSelect('.select2-aturan-racik');
-
-    $('#tableKomposisi tbody').html(
-        '<tr class="text-center text-muted">' +
-        '<td colspan="6" class="py-3">' +
-        '<i class="fas fa-info-circle me-1"></i> ' +
-        'Belum ada komposisi obat. Klik tombol "Tambah Baris" untuk menambahkan.' +
-        '</td>' +
-        '</tr>'
-    );
-
-    rowCount = 0;
-}
-
-function hitungJmlBaris(tr) {
-    let p1 = parseFloat(tr.find('.p1').val()) || 0;
-    let p2 = parseFloat(tr.find('.p2').val()) || 1;
-    let jml_dr = parseFloat($('#jml_dr').val()) || 0;
-    let hasil = (p1 / p2) * jml_dr;
-    tr.find('.jml-hitung').val(hasil.toFixed(2));
-}
-
-function hapusBaris(rowId) {
-    $('#row_' + rowId).remove();
-
-    if ($('#tableKomposisi tbody tr').length === 0) {
-        $('#tableKomposisi tbody').html(
-            '<tr class="text-center text-muted">' +
-            '<td colspan="6" class="py-3">' +
-            '<i class="fas fa-info-circle me-1"></i> ' +
-            'Belum ada komposisi obat. Klik tombol "Tambah Baris" untuk menambahkan.' +
-            '</td>' +
-            '</tr>'
-        );
-    }
-}
-
 $('a[href="#pemeriksaan-soap"]').on('shown.bs.tab', function (e) {
     loadSoap();
 });
@@ -885,135 +852,6 @@ $(document).ready(function() {
             error: function(xhr) {
                 btn.prop('disabled', false).html(original);
                 tampilkanError(xhr.responseJSON?.message || 'Gagal menyimpan resep.');
-            }
-        });
-    });
-
-    $(document).on('click', '#btnTambahBarisObat', function() {
-
-        if ($('#tableKomposisi tbody tr td[colspan="6"]').length > 0) {
-            $('#tableKomposisi tbody').html('');
-        }
-
-        rowCount++;
-
-        let row = `
-            <tr id="row_${rowCount}">
-                <td>
-                    <select name="detail_obat[${rowCount}][kode_brng]" class="form-control form-control-sm kd_obat_racik_${rowCount}" style="width:100%"></select>
-                </td>
-                <td>
-                    <input type="number" step="0.01" name="detail_obat[${rowCount}][p1]" class="form-control form-control-sm p1" value="1" min="0">
-                </td>
-                <td>
-                    <input type="number" step="0.01" name="detail_obat[${rowCount}][p2]" class="form-control form-control-sm p2" value="1" min="1">
-                </td>
-                <td>
-                    <input type="text" name="detail_obat[${rowCount}][kandungan]" class="form-control form-control-sm" placeholder="mg/ml">
-                </td>
-                <td>
-                    <input type="text" name="detail_obat[${rowCount}][jml]" class="form-control form-control-sm jml-hitung" readonly>
-                </td>
-                <td class="text-center">
-                    <button type="button" class="btn btn-danger btn-sm" onclick="hapusBaris(${rowCount})">
-                        <i class="fa fa-trash"></i>
-                    </button>
-                </td>
-            </tr>
-        `;
-
-        $('#tableKomposisi tbody').append(row);
-
-        (function(rc) {
-            initRemoteSelect('.kd_obat_racik_' + rc, {
-                url: window.RALAN.routes.searchObat,
-                multiple: false,
-                minLen: 3,
-                daftar: 'daftar obat',
-                placeholder: 'Ketik Nama Obat...'
-            });
-            hitungJmlBaris($('#row_' + rc));
-        })(rowCount);
-    });
-
-    $(document).on('input', '.p1, .p2, #jml_dr', function() {
-        let tr = $(this).closest('tr');
-
-        if($(this).attr('id') === 'jml_dr') {
-            $('#tableKomposisi tbody tr').each(function() {
-                if (!$(this).find('td[colspan]').length) {
-                    hitungJmlBaris($(this));
-                }
-            });
-        } else {
-            hitungJmlBaris(tr);
-        }
-    });
-
-    $(document).on('click', '#btnSimpanRacikan', function(e) {
-        e.preventDefault();
-
-        var form = $('#formResepRacikan');
-        var namaRacik = form.find('input[name="nama_racik"]').val();
-        var jmlDr = form.find('input[name="jml_dr"]').val();
-        var aturanRacik = form.find('select[name="aturan_racik"]').val();
-
-        if (!namaRacik) {
-            tampilkanError("Nama racikan harus diisi");
-            return false;
-        }
-
-        if (!jmlDr || jmlDr <= 0) {
-            tampilkanError("Jumlah racik harus lebih dari 0");
-            return false;
-        }
-
-        if (!aturanRacik) {
-            tampilkanError("Aturan pakai harus diisi");
-            return false;
-        }
-
-        var jumlahBaris = $('#tableKomposisi tbody tr:not(:has(td[colspan]))').length;
-        if (jumlahBaris === 0) {
-            tampilkanError("Tambahkan minimal 1 obat untuk komposisi racikan");
-            return false;
-        }
-
-        var formData = form.find('input, select').serialize();
-
-        var btn = $(this);
-        var originalText = btn.html();
-        btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Menyimpan...');
-
-        $.ajax({
-            url: window.RALAN.routes.storeResepRacikan,
-            method: "POST",
-            data: formData,
-            success: function(response) {
-                btn.prop('disabled', false).html(originalText);
-
-                if(response.status === 'success' || response.status === 'success-racik') {
-                    tampilkanSukses(response.message || 'Resep racikan berhasil disimpan');
-                    resetFormRacikan();
-                    reloadResepTable();
-                } else {
-                    tampilkanError(response.message || "Gagal menyimpan resep racikan");
-                }
-            },
-            error: function(xhr) {
-                console.error('Error:', xhr);
-                btn.prop('disabled', false).html(originalText);
-
-                var errorMsg = "Gagal menyimpan resep racikan";
-                if (xhr.responseJSON && xhr.responseJSON.message) {
-                    errorMsg = xhr.responseJSON.message;
-                } else if (xhr.status === 422) {
-                    errorMsg = "Data yang diinput tidak valid";
-                } else if (xhr.status === 500) {
-                    errorMsg = "Terjadi kesalahan server";
-                }
-
-                tampilkanError(errorMsg);
             }
         });
     });
@@ -1290,6 +1128,4 @@ window.hapusObat = hapusObat;
 window.hapusRacikan = hapusRacikan;
 window.hapusLab = hapusLab;
 window.hapusRadiologi = hapusRadiologi;
-window.hapusBaris = hapusBaris;
 window.resetFormUmum = resetFormUmum;
-window.resetFormRacikan = resetFormRacikan;
