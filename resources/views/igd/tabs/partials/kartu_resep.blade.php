@@ -147,9 +147,8 @@
                         @endforeach
                         @foreach($r->racikan as $rk)
                             <li class="igd-item">
-                                <span class="igd-item-nama">{{ $rk->nama_racik }}
-                                    <small>({{ $rk->nm_racik ?? $rk->kd_racik }}: {{ $rk->detail->map(fn ($b) => trim($b->nama_brng) . ' ' . $b->kandungan)->implode(', ') }})</small></span>
-                                <span class="igd-item-jml">{{ $rk->jml_dr }}</span>
+                                <span class="igd-item-nama">{{ $rk->nama_racik }} <small>({{ $rk->nm_racik ?? $rk->kd_racik }})</small></span>
+                                <span class="igd-item-jml">{{ $rk->jml_dr }} {{ \App\Support\RacikanFormat::satuan($rk->nm_racik) }}</span>
                                 <span class="igd-item-aturan">{{ $rk->aturan_pakai }}</span>
                                 @if($r->boleh_hapus && !$pesanTerkunci)
                                     <button type="button" class="btn btn-sm igd-btn-hapus" data-hapus-resep="racikan" data-no-resep="{{ $r->no_resep }}"
@@ -157,6 +156,9 @@
                                         <i class="fas fa-trash-can" aria-hidden="true"></i>
                                     </button>
                                 @endif
+                                <ul class="igd-racik-bahan">
+                                    @foreach($rk->detail as $b)<li>{{ \App\Support\RacikanFormat::bahan($b) }}</li>@endforeach
+                                </ul>
                             </li>
                         @endforeach
                     </ul>

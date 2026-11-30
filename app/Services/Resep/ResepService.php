@@ -185,7 +185,8 @@ class ResepService
         $detail = DB::table('resep_dokter_racikan_detail as rd')
             ->join('databarang as b', 'b.kode_brng', '=', 'rd.kode_brng')
             ->whereIn('rd.no_resep', $nomor)
-            ->get(['rd.no_resep', 'rd.no_racik', 'rd.kode_brng', 'b.nama_brng', 'rd.kandungan', 'rd.jml'])
+            ->orderBy('b.nama_brng')
+            ->get(['rd.no_resep', 'rd.no_racik', 'rd.kode_brng', 'b.nama_brng', 'b.kode_sat', 'rd.p1', 'rd.p2', 'rd.kandungan', 'rd.jml'])
             ->groupBy(fn ($x) => $x->no_resep . '#' . $x->no_racik);
         $racikan = DB::table('resep_dokter_racikan as rr')
             ->leftJoin('metode_racik as m', 'm.kd_racik', '=', 'rr.kd_racik')

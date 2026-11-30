@@ -49,13 +49,16 @@
             @foreach($resep->racikan as $racik)
                 <div class="border rounded p-2 mb-2 bg-light">
                     <div class="d-flex justify-content-between align-items-center">
-                        <span class="fw-bold small">{{ $racik->nama_racik }} ({{ $racik->jml_dr }} bungkus, {{ $racik->aturan_pakai }})</span>
+                        <span class="fw-bold small">{{ $racik->nama_racik }} ({{ $racik->nm_racik ?? $racik->kd_racik }}, {{ $racik->jml_dr }} {{ \App\Support\RacikanFormat::satuan($racik->nm_racik) }}, {{ $racik->aturan_pakai }})</span>
                         @unless($resep->divalidasi)
                             <button type="button" class="btn btn-sm btn-outline-danger border-0 btn-hapus-racikan" data-noresep="{{ $resep->no_resep }}" data-noracik="{{ $racik->no_racik }}" aria-label="Hapus racikan {{ $racik->nama_racik }}">
                                 <i class="fas fa-trash-alt" aria-hidden="true"></i>
                             </button>
                         @endunless
                     </div>
+                    <ul class="small text-muted mb-0 mt-1 ps-3">
+                        @foreach($racik->detail as $b)<li>{{ \App\Support\RacikanFormat::bahan($b) }}</li>@endforeach
+                    </ul>
                 </div>
             @endforeach
         @endif

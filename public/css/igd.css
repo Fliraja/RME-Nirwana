@@ -139,6 +139,7 @@
 .igd-item-nama small { color: var(--gray-500); }
 .igd-item-jml { color: #334155; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .igd-item-aturan { color: var(--gray-500); }
+.igd-racik-bahan { grid-column: 1 / -1; margin: 0; padding-left: 1.1rem; font-size: 0.8rem; color: #475569; }
 .igd-resep-sumber { font-size: 0.72rem; font-weight: 600; color: #166534; margin-top: 4px; }
 .igd-bahan { display: grid; grid-template-columns: minmax(0, 1fr) 80px auto auto; gap: 8px; align-items: center; margin-bottom: 6px; }
 .igd-bahan-hasil { font-size: 0.8rem; color: var(--gray-500); white-space: nowrap; min-width: 60px; }
