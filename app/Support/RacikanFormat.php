@@ -34,7 +34,8 @@ final class RacikanFormat
     /** "1/2" bila keduanya bilangan bulat, selain itu hasil bagi dengan koma ("0,5"). */
     public static function pecahan(float $p1, float $p2): string
     {
-        if ($p2 == 1) {
+        // p2 kosong/0 bisa datang dari baris yang diisi lewat Khanza desktop.
+        if ($p2 == 1 || $p2 <= 0) {
             return self::angka($p1);
         }
         if ($p1 == floor($p1) && $p2 == floor($p2)) {
