@@ -12,14 +12,6 @@ class StoreVitalRanapRequest extends FormRequest
         return true;
     }
 
-    /** Penghitung di browser menghitung baris baru 1 karakter, tetapi jQuery mengirimnya sebagai CRLF. */
-    protected function prepareForValidation(): void
-    {
-        if (is_string($this->input('keluhan_ttv'))) {
-            $this->merge(['keluhan_ttv' => str_replace("\r\n", "\n", $this->input('keluhan_ttv'))]);
-        }
-    }
-
     public function rules(): array
     {
         return [

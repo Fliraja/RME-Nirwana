@@ -3,6 +3,7 @@
 use App\Http\Middleware\HanyaDokterIgd;
 use App\Http\Middleware\KunciRanapRalan;
 use App\Http\Middleware\MultiRoleAuth;
+use App\Http\Middleware\SatukanBarisBaru;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'dokter.igd' => HanyaDokterIgd::class,
             'kunci.ranap' => KunciRanapRalan::class,
         ]);
+        $middleware->web(append: [SatukanBarisBaru::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
