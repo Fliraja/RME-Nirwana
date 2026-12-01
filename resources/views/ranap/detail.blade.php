@@ -77,7 +77,7 @@
                                 <div id="content-vital-sign">
                                     <div class="text-center p-5">
                                         <div class="spinner-border text-primary"></div>
-                                        <p class="mt-2 text-muted">Memuat Form TTV & Catatan SBAR...</p>
+                                        <p class="mt-2 text-muted">Memuat TTV...</p>
                                     </div>
                                 </div>
                             </div>

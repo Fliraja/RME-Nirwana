@@ -4,13 +4,13 @@
         <div class="ralan-card">
             <div class="ralan-card-head">
                 <span class="fw-bold" id="titleFormTtv">
-                    <i class="fas fa-heartbeat me-2 text-primary"></i>Form Tanda-Tanda Vital (TTV) & Catatan SBAR
+                    <i class="fas fa-heartbeat me-2 text-primary"></i>Tanda-Tanda Vital (TTV)
                 </span>
                 <span class="badge bg-light text-muted border" id="badgeModeTtv">Mode: Tambah Baru</span>
             </div>
             <div class="ralan-card-body">
                 <form id="formTtvRanap">
-                    @php($batas = \App\Support\BatasIsianPemeriksaan::TTV + ['alergi' => \App\Support\BatasIsianPemeriksaan::ALERGI_RANAP])
+                    @php($batas = \App\Support\BatasIsianPemeriksaan::TTV + ['alergi' => \App\Support\BatasIsianPemeriksaan::ALERGI_RANAP, 'keluhan_ttv' => \App\Support\BatasIsianPemeriksaan::KELUHAN_TTV])
                     @csrf
                     <input type="hidden" name="no_rawat" value="{{ $pasien->no_rawat ?? '' }}">
                     <input type="hidden" name="mode_edit_ttv" id="mode_edit_ttv" value="0">
@@ -22,9 +22,9 @@
                         <div class="col-12">
                             <div class="mb-3">
                                 <label class="small fw-bold" for="ttv_keluhan">
-                                    Keluhan <small class="text-muted fw-normal">(Diisi perawat, opsional, maks. {{ \App\Support\BatasIsianPemeriksaan::KELUHAN_TTV }})</small>
+                                    Keluhan <small class="text-muted fw-normal">(Diisi perawat, opsional, maks. {{ $batas['keluhan_ttv'] }})</small>
                                 </label>
-                                <textarea name="keluhan_ttv" id="ttv_keluhan" class="form-control form-control-sm" rows="2" maxlength="{{ \App\Support\BatasIsianPemeriksaan::KELUHAN_TTV }}" placeholder="Keluhan pasien saat pemeriksaan TTV..."></textarea>
+                                <textarea name="keluhan_ttv" id="ttv_keluhan" data-batas="{{ $batas['keluhan_ttv'] }}" class="form-control form-control-sm" rows="2" placeholder="Keluhan pasien saat pemeriksaan TTV..."></textarea>
                             </div>
                         </div>
                     </div>
@@ -133,7 +133,7 @@
                             <i class="fas fa-times me-1"></i> Batal Edit
                         </button>
                         <button type="submit" class="btn btn-primary btn-sm px-4" id="btnSimpanTtv">
-                            <i class="fas fa-save me-1"></i> Simpan TTV & SBAR
+                            <i class="fas fa-save me-1"></i> Simpan TTV
                         </button>
                     </div>
                 </form>
@@ -157,7 +157,7 @@
             <div class="ralan-card-head d-flex justify-content-between align-items-center">
                 <div>
                     <span class="fw-bold">
-                        <i class="fas fa-history me-2 text-primary"></i>Riwayat Observasi Tanda-Tanda Vital & SBAR
+                        <i class="fas fa-history me-2 text-primary"></i>Riwayat TTV
                     </span>
                     <span class="badge bg-light text-muted border ms-2 small fw-normal">
                         <i class="fas fa-mouse-pointer me-1 text-primary"></i>Klik baris untuk salin ke form
