@@ -4,7 +4,7 @@
         <div class="ralan-card">
             <div class="ralan-card-head">
                 <span class="fw-bold" id="titleFormTtv">
-                    <i class="fas fa-heartbeat me-2 text-primary"></i>Form Tanda-Tanda Vital (TTV) & Catatan SBAR
+                    <i class="fas fa-heartbeat me-2 text-primary"></i>Tanda-Tanda Vital (TTV)
                 </span>
                 <span class="badge bg-light text-muted border" id="badgeModeTtv">Mode: Tambah Baru</span>
             </div>
@@ -133,7 +133,7 @@
                             <i class="fas fa-times me-1"></i> Batal Edit
                         </button>
                         <button type="submit" class="btn btn-primary btn-sm px-4" id="btnSimpanTtv">
-                            <i class="fas fa-save me-1"></i> Simpan TTV & SBAR
+                            <i class="fas fa-save me-1"></i> Simpan TTV
                         </button>
                     </div>
                 </form>
@@ -157,7 +157,7 @@
             <div class="ralan-card-head d-flex justify-content-between align-items-center">
                 <div>
                     <span class="fw-bold">
-                        <i class="fas fa-history me-2 text-primary"></i>Riwayat Observasi Tanda-Tanda Vital & SBAR
+                        <i class="fas fa-history me-2 text-primary"></i>Riwayat TTV
                     </span>
                     <span class="badge bg-light text-muted border ms-2 small fw-normal">
                         <i class="fas fa-mouse-pointer me-1 text-primary"></i>Klik baris untuk salin ke form

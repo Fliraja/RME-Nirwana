@@ -451,7 +451,7 @@ function loadVital(forceReload = false) {
     if (loadingTabs.vital) return tundaReload('vital', forceReload);
 
     if (!loadedTabs.vital) {
-        $('#content-vital-sign').html('<div class="text-center p-5"><div class="spinner-border text-danger"></div><p class="mt-2 text-muted">Memuat Form TTV & Catatan SBAR...</p></div>');
+        $('#content-vital-sign').html('<div class="text-center p-5"><div class="spinner-border text-danger"></div><p class="mt-2 text-muted">Memuat TTV...</p></div>');
     }
 
     loadingTabs.vital = true;
@@ -480,13 +480,13 @@ function initTtvHandlers() {
             type: 'POST',
             data: $(this).serialize(),
             success: function(res) {
-                $btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Simpan TTV & SBAR');
-                tampilkanSukses(res.message || 'Data TTV & SBAR berhasil disimpan.');
+                $btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Simpan TTV');
+                tampilkanSukses(res.message || 'TTV disimpan.');
                 resetFormTtv();
                 reloadRanapTable('ttv');
             },
             error: function(xhr) {
-                $btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Simpan TTV & SBAR');
+                $btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Simpan TTV');
                 if (xhr.status === 422 && xhr.responseJSON && tampilkanGalatIsian($('#formTtvRanap')[0], xhr.responseJSON.errors)) {
                     tampilkanError('TTV belum disimpan. Perbaiki isian yang ditandai merah.');
                     return;
@@ -530,10 +530,10 @@ function salinTtvKeForm(ttv, rowEl) {
     $('#jam_rawat_edit_ttv').val('');
 
     var tglJam = (ttv.tgl_perawatan || '') + ' ' + (ttv.jam_rawat || '');
-    $('#titleFormTtv').html('<i class="fas fa-copy me-1 text-primary"></i> Form TTV & SBAR (Salin dari ' + tglJam + ')');
+    $('#titleFormTtv').html('<i class="fas fa-copy me-1 text-primary"></i> TTV baru, salinan dari ' + tglJam);
     $('#badgeModeTtv').removeClass('bg-warning text-dark bg-light text-muted').addClass('bg-primary text-white').text('Mode: Salin ke Baru');
     $('#btnBatalEditTtv').removeClass('d-none').html('<i class="fas fa-undo me-1"></i> Bersihkan Form');
-    $('#btnSimpanTtv').removeClass('btn-warning text-dark').addClass('btn-primary').html('<i class="fas fa-save me-1"></i> Simpan TTV & SBAR');
+    $('#btnSimpanTtv').removeClass('btn-warning text-dark').addClass('btn-primary').html('<i class="fas fa-save me-1"></i> Simpan TTV');
 
     $('#tableRiwayatTtv tbody tr').removeClass('table-primary table-warning');
     if (rowEl) {
@@ -575,10 +575,10 @@ function editTtv(ttv) {
     $('#ttv_sbar').val(ttv.sbar || '');
     $('#ttv_keluhan').val(ttv.keluhan_ttv || '');
 
-    $('#titleFormTtv').html('<i class="fas fa-edit me-1 text-warning"></i> Edit TTV & SBAR (' + ttv.tgl_perawatan + ' ' + ttv.jam_rawat + ')');
+    $('#titleFormTtv').html('<i class="fas fa-edit me-1 text-warning"></i> Edit TTV (' + ttv.tgl_perawatan + ' ' + ttv.jam_rawat + ')');
     $('#badgeModeTtv').removeClass('bg-light text-muted bg-primary text-white').addClass('bg-warning text-dark').text('Mode: Edit');
     $('#btnBatalEditTtv').removeClass('d-none').html('<i class="fas fa-times me-1"></i> Batal Edit');
-    $('#btnSimpanTtv').removeClass('btn-primary btn-danger').addClass('btn-warning text-dark').html('<i class="fas fa-sync-alt me-1"></i> Perbarui TTV & SBAR');
+    $('#btnSimpanTtv').removeClass('btn-primary btn-danger').addClass('btn-warning text-dark').html('<i class="fas fa-sync-alt me-1"></i> Perbarui TTV');
 
     $('#tableRiwayatTtv tbody tr').removeClass('table-primary table-warning');
     var rowId = '#row-ttv-' + (ttv.tgl_perawatan || '').replace(/-/g, '') + '-' + (ttv.jam_rawat || '').replace(/:/g, '');
@@ -593,17 +593,17 @@ function resetFormTtv() {
     $('#jam_rawat_edit_ttv').val('');
     $('#formTtvRanap')[0].reset();
 
-    $('#titleFormTtv').html('<i class="fas fa-heartbeat me-2 text-primary"></i>Form Tanda-Tanda Vital (TTV) & Catatan SBAR');
+    $('#titleFormTtv').html('<i class="fas fa-heartbeat me-2 text-primary"></i>Tanda-Tanda Vital (TTV)');
     $('#badgeModeTtv').removeClass('bg-warning bg-primary text-white text-dark').addClass('bg-light text-muted').text('Mode: Tambah Baru');
     $('#btnBatalEditTtv').addClass('d-none').html('<i class="fas fa-times me-1"></i> Batal Edit');
-    $('#btnSimpanTtv').removeClass('btn-warning text-dark btn-danger').addClass('btn-primary').html('<i class="fas fa-save me-1"></i> Simpan TTV & SBAR');
+    $('#btnSimpanTtv').removeClass('btn-warning text-dark btn-danger').addClass('btn-primary').html('<i class="fas fa-save me-1"></i> Simpan TTV');
     $('#tableRiwayatTtv tbody tr').removeClass('table-primary table-warning');
 }
 
 function hapusTtv(tgl, jam) {
     SwalHapus.fire({
-        title: 'Hapus Data TTV & SBAR?',
-        text: 'Data observasi vital sign ini akan dihapus permanen.',
+        title: 'Hapus TTV jam ' + jam + '?',
+        text: 'TTV, keluhan, dan SBAR pada jam ini akan dihapus permanen.',
         confirmButtonText: 'Ya, Hapus!'
     }).then((result) => {
         if (result.isConfirmed) {

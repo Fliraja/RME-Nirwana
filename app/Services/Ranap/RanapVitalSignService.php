@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 class RanapVitalSignService
 {
     /**
-     * Ambil riwayat TTV beserta SBAR untuk rawat inap
+     * Ambil riwayat TTV beserta keluhan dan SBAR untuk rawat inap
      */
     public function getRiwayatTtv(string $noRawat)
     {
@@ -98,7 +98,7 @@ class RanapVitalSignService
     }
 
     /**
-     * Simpan data TTV dan SBAR (insert baru atau edit spesifik)
+     * Simpan TTV, keluhan, dan SBAR (insert baru atau edit spesifik)
      */
     public function simpan(array $data, string $nip, bool $isAdmin = false): array
     {
@@ -183,7 +183,7 @@ class RanapVitalSignService
                         ->delete();
                 }
 
-                return ['status' => 'success', 'message' => 'Data TTV & SBAR berhasil diperbarui'];
+                return ['status' => 'success', 'message' => 'TTV diperbarui.'];
             } else {
                 $tglPerawatan = !empty($data['tgl_perawatan']) ? $data['tgl_perawatan'] : Carbon::now()->format('Y-m-d');
                 $jamRawat = !empty($data['jam_rawat']) ? $data['jam_rawat'] : Carbon::now()->format('H:i:s');
@@ -216,13 +216,13 @@ class RanapVitalSignService
                     ]);
                 }
 
-                return ['status' => 'success', 'message' => 'Data TTV & SBAR baru berhasil disimpan'];
+                return ['status' => 'success', 'message' => 'TTV disimpan.'];
             }
         });
     }
 
     /**
-     * Hapus TTV dan SBAR
+     * Hapus TTV beserta keluhan dan SBAR
      */
     public function hapus(string $noRawat, string $tgl, string $jam, string $nip, bool $isAdmin = false): array
     {
@@ -250,12 +250,12 @@ class RanapVitalSignService
             if (BarisPemeriksaanRanap::adaSoap($baris)) {
                 $query->update(BarisPemeriksaanRanap::TTV_KOSONG);
 
-                return ['status' => 'success', 'message' => 'TTV & SBAR dihapus. Catatan SOAP pada jam yang sama tetap disimpan.'];
+                return ['status' => 'success', 'message' => 'TTV, keluhan, dan SBAR dihapus. Catatan SOAP pada jam yang sama tetap disimpan.'];
             }
 
             $query->delete();
 
-            return ['status' => 'success', 'message' => 'Data TTV & SBAR berhasil dihapus'];
+            return ['status' => 'success', 'message' => 'TTV, keluhan, dan SBAR dihapus.'];
         });
     }
 }
