@@ -10,7 +10,7 @@
             </div>
             <div class="ralan-card-body">
                 <form id="formTtvRanap">
-                    @php($batas = \App\Support\BatasIsianPemeriksaan::TTV + ['alergi' => \App\Support\BatasIsianPemeriksaan::ALERGI_RANAP])
+                    @php($batas = \App\Support\BatasIsianPemeriksaan::TTV + ['alergi' => \App\Support\BatasIsianPemeriksaan::ALERGI_RANAP, 'keluhan_ttv' => \App\Support\BatasIsianPemeriksaan::KELUHAN_TTV])
                     @csrf
                     <input type="hidden" name="no_rawat" value="{{ $pasien->no_rawat ?? '' }}">
                     <input type="hidden" name="mode_edit_ttv" id="mode_edit_ttv" value="0">
@@ -22,9 +22,9 @@
                         <div class="col-12">
                             <div class="mb-3">
                                 <label class="small fw-bold" for="ttv_keluhan">
-                                    Keluhan <small class="text-muted fw-normal">(Diisi perawat, opsional, maks. {{ \App\Support\BatasIsianPemeriksaan::KELUHAN_TTV }})</small>
+                                    Keluhan <small class="text-muted fw-normal">(Diisi perawat, opsional, maks. {{ $batas['keluhan_ttv'] }})</small>
                                 </label>
-                                <textarea name="keluhan_ttv" id="ttv_keluhan" class="form-control form-control-sm" rows="2" maxlength="{{ \App\Support\BatasIsianPemeriksaan::KELUHAN_TTV }}" placeholder="Keluhan pasien saat pemeriksaan TTV..."></textarea>
+                                <textarea name="keluhan_ttv" id="ttv_keluhan" data-batas="{{ $batas['keluhan_ttv'] }}" class="form-control form-control-sm" rows="2" placeholder="Keluhan pasien saat pemeriksaan TTV..."></textarea>
                             </div>
                         </div>
                     </div>
