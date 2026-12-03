@@ -39,11 +39,16 @@
             <td style="width: 27%;"></td>
             <td style="width: 46%; text-align: center;">
                 <strong>Dokter Sp.KFR</strong>
-                <div class="ttd-ruang"></div>
+                @if($qr ?? null)
+                    @include('pdf.qr_ttd', ['bagian' => 'gambar'])
+                @else
+                    <div class="ttd-ruang"></div>
+                @endif
                 <div class="ttd-nama">{{ $dokter->nm_dokter ?? '' }}</div>
                 @if($sip !== '')
                     <div class="ttd-sip">SIP.No.{{ $sip }}</div>
                 @endif
+                @includeWhen($qr ?? null, 'pdf.qr_ttd', ['bagian' => 'teks'])
             </td>
             <td style="width: 27%;"></td>
         </tr>
