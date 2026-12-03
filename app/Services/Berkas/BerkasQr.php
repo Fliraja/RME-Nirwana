@@ -62,11 +62,15 @@ class BerkasQr
         }
 
         $sumber = $this->daftar->untuk($dok->jenis);
-        $versiBaru = RmeDokumen::query()->where('jenis', $dok->jenis)->where('no_rawat', $dok->no_rawat)
-            ->where('dicetak_pada', '>', $dok->dicetak_pada)->orderByDesc('dicetak_pada')->value('dicetak_pada');
         $keadaan = $sumber->keadaan($dok->no_rawat);
+        // Isi sekarang sama persis dengan kertas ini: berlaku, walau ada versi lain yang dicetak kemudian
+        // (isi A, diubah jadi B dan dicetak, lalu dikembalikan ke A: cetak ulang memakai token A lagi).
+        $samaDenganSekarang = $keadaan?->final && $keadaan->sidik === $dok->sidik;
+        $versiBaru = $samaDenganSekarang ? null : RmeDokumen::query()->where('jenis', $dok->jenis)->where('no_rawat', $dok->no_rawat)
+            ->where('dicetak_pada', '>', $dok->dicetak_pada)->orderByDesc('dicetak_pada')->value('dicetak_pada');
 
         $status = match (true) {
+            $samaDenganSekarang             => 'berlaku',
             $versiBaru !== null             => 'diganti',
             $keadaan === null               => 'dihapus',
             !$keadaan->final                => 'dibuka_kembali',
