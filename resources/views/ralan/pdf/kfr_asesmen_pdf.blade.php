@@ -57,11 +57,16 @@
             </td>
             <td style="width: 50%; text-align: center; padding: 4px 6px;">
                 <strong>Dokter Sp.KFR</strong>
-                <div class="ttd-ruang"></div>
+                @if($qr ?? null)
+                    @include('pdf.qr_ttd', ['bagian' => 'gambar'])
+                @else
+                    <div class="ttd-ruang"></div>
+                @endif
                 <div class="ttd-nama">{{ $dokter->nm_dokter ?? '' }}</div>
                 @if($sip !== '')
                     <div class="ttd-sip">SIP.No.{{ $sip }}</div>
                 @endif
+                @includeWhen($qr ?? null, 'pdf.qr_ttd', ['bagian' => 'teks'])
             </td>
         </tr>
     </table>

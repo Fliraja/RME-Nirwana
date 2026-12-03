@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\OrderIgdTerkunci;
 use App\Http\Requests\Igd\StoreAsesmenIgdRequest;
+use App\Services\Berkas\BerkasQr;
 use App\Services\Igd\AsesmenIgdReferensi;
 use App\Services\Igd\AsesmenIgdService;
 use App\Services\Igd\IgdOrderService;
@@ -31,12 +32,13 @@ class IgdAsesmenController extends Controller
         return response()->json($referensi->untuk($noRawat));
     }
 
-    public function pdf(string $no_rawat)
+    public function pdf(string $no_rawat, BerkasQr $berkasQr)
     {
         $noRawat = IgdController::noRawat($no_rawat);
         $this->pastikanIgd($noRawat);
         $data = $this->asesmen->dataPdf($noRawat);
         abort_unless($data, 404, 'Asesmen belum ditulis. Simpan asesmen dulu sebelum mencetak.');
+        $data['qr'] = $berkasQr->untukCetak('asesmen_igd', $noRawat, (string) session('decrypted_id'));
 
         return Pdf::loadView('igd.pdf.asesmen_pdf', $data)->setPaper('a4', 'portrait')
             ->stream('Asesmen_IGD_' . str_replace('/', '_', $noRawat) . '.pdf');

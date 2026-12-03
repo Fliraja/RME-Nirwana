@@ -8,6 +8,7 @@ use App\Models\MasterAturanPakai;
 use App\Models\PermintaanLab;
 use App\Models\PermintaanRadiologi;
 use App\Models\RegPeriksa;
+use App\Services\Berkas\BerkasQr;
 use App\Services\Kunjungan\RiwayatKunjungan;
 use App\Services\Ranap\RanapDashboardService;
 use App\Services\Ranap\RanapPenunjangService;
@@ -302,7 +303,7 @@ class RanapController extends Controller
     /**
      * Cetak Lembar Resmi Resume Medis Pasien Rawat Inap (PDF)
      */
-    public function pdfResume(string $no_rawat)
+    public function pdfResume(string $no_rawat, BerkasQr $berkasQr)
     {
         $no_rawat = str_replace('-', '/', $no_rawat);
         $data = $this->resumeService->getPdfData($no_rawat);
@@ -310,6 +311,7 @@ class RanapController extends Controller
         if (!$data) {
             return back()->with('error', 'Resume medis untuk pasien ini belum dibuat / disimpan.');
         }
+        $data['qr'] = $berkasQr->untukCetak('resume_ranap', $no_rawat, (string) session('decrypted_id'));
 
         // Subset font: kotak centang memakai DejaVu Sans; tanpa subset seluruh font (~400 KB) ikut tertanam.
         $pdf = Pdf::setOption(['enable_font_subsetting' => true])->loadView('ranap.pdf.resume_pdf', $data)

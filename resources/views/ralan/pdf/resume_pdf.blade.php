@@ -143,9 +143,14 @@
             <td class="sel ttd" style="width: 50%;">
                 <div>Banjarbaru, {{ $tgl }}</div>
                 <div style="margin-top: 2px;">Dokter</div>
-                <div class="ttd-ruang"></div>
+                @if($qr ?? null)
+                    @include('pdf.qr_ttd', ['bagian' => 'gambar'])
+                @else
+                    <div class="ttd-ruang"></div>
+                @endif
                 {{-- Nama tanpa SIP: no_ijn_praktek di Khanza banyak yang kosong. Belum diverifikasi = tanpa nama. --}}
                 <div><strong><u>{{ $dokterTtd->nm_dokter ?? '' }}</u></strong>&nbsp;</div>
+                @includeWhen($qr ?? null, 'pdf.qr_ttd', ['bagian' => 'teks'])
             </td>
         </tr>
     </table>

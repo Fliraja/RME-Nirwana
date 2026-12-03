@@ -135,9 +135,14 @@
                 <div>Banjarbaru, {{ $selesaiPada->translatedFormat('d F Y') }}</div>
             @endif
             <div class="lbl">DOKTER YANG MERAWAT,</div>
-            <div class="ttd-ruang"></div>
+            @if($qr ?? null)
+                @include('pdf.qr_ttd', ['bagian' => 'gambar'])
+            @else
+                <div class="ttd-ruang"></div>
+            @endif
             @if($selesai && $penanda)
                 <div class="ttd-nama">( <strong>{{ $penanda->nm_dokter }}</strong> )</div>
+                @includeWhen($qr ?? null, 'pdf.qr_ttd', ['bagian' => 'teks'])
             @else
                 <div>( ...................................... )</div>
             @endif

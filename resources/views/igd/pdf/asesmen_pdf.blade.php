@@ -136,7 +136,14 @@
                 <td style="text-align: center;">
                     <div>Banjarbaru, {{ $tanggal->translatedFormat('d F Y') }} pukul {{ $tanggal->format('H.i') }}</div>
                     <div style="font-weight: bold; margin-top: 2px;">Dokter yang memeriksa</div>
-                    <div style="margin-top: 38px; font-weight: bold; text-decoration: underline;">{{ $dokter->nm_dokter ?? $a->kd_dokter }}</div>                </td>
+                    @if($qr ?? null)
+                        @include('pdf.qr_ttd', ['bagian' => 'gambar'])
+                        <div style="font-weight: bold; text-decoration: underline;">{{ $dokter->nm_dokter ?? $a->kd_dokter }}</div>
+                        @include('pdf.qr_ttd', ['bagian' => 'teks'])
+                    @else
+                        <div style="margin-top: 38px; font-weight: bold; text-decoration: underline;">{{ $dokter->nm_dokter ?? $a->kd_dokter }}</div>
+                    @endif
+                </td>
             </tr>
         </table>
     </div>

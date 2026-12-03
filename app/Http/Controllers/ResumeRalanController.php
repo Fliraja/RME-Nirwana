@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Ralan\VerifikasiResumeRalanRequest;
+use App\Services\Berkas\BerkasQr;
 use App\Services\Ralan\ResumeRalanService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -30,11 +31,12 @@ class ResumeRalanController extends Controller
         return response()->json(['status' => 'success', 'message' => 'Resume diverifikasi dan disimpan.']);
     }
 
-    public function pdf(string $no_rawat)
+    public function pdf(string $no_rawat, BerkasQr $berkasQr)
     {
         $noRawat = str_replace('-', '/', $no_rawat);
         $data = $this->service->dataPdf($noRawat);
         abort_if(!$data, 404, 'Resume belum tersedia. Isi Penilaian (A) di SOAP terlebih dahulu.');
+        $data['qr'] = $berkasQr->untukCetak('resume_ralan', $noRawat, (string) session('decrypted_id'));
 
         return Pdf::loadView('ralan.pdf.resume_pdf', $data)->setPaper('a4', 'portrait')
             ->stream('Resume_Ralan_' . str_replace('/', '_', $noRawat) . '.pdf');
