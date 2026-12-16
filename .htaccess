@@ -1,0 +1,3 @@
+# Hanya public/ yang boleh dibuka dari web; .env, .git, storage, vendor, dll ditolak.
+RewriteEngine On
+RewriteRule ^(?!public(/|$)) - [F]
