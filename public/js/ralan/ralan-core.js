@@ -120,6 +120,33 @@ function jalankanReloadTertunda(tab, loader) {
     loader(true);
 }
 
+var penungguSoap = [];
+
+function selesaikanPenungguSoap(berhasil) {
+    if (loadingTabs.soap || pendingTabs.soap) return;
+    var antrean = penungguSoap.splice(0);
+    for (var i = 0; i < antrean.length; i++) {
+        if (berhasil && $('#formSoap').length > 0) {
+            antrean[i].resolve();
+        } else {
+            antrean[i].reject();
+        }
+    }
+}
+
+function pastikanSoap() {
+    var d = $.Deferred();
+    if (currentNoRawat === "") {
+        return d.reject().promise();
+    }
+    if ($('#formSoap').length > 0 && !loadingTabs.soap && !pendingTabs.soap) {
+        return d.resolve().promise();
+    }
+    penungguSoap.push(d);
+    loadSoap();
+    return d.promise();
+}
+
 function loadSoap(forceReload = false) {
     if (currentNoRawat === "") return;
     if (loadedTabs.soap && !forceReload) return;
@@ -130,17 +157,20 @@ function loadSoap(forceReload = false) {
     }
 
     loadingTabs.soap = true;
+    var berhasil = false;
     var url = ralanUrl('/ralan/soap/' + currentSafeNoRawat);
     $.get(url, function(data) {
         $('#content-soap').html(data);
         loadedTabs.soap = true;
         loadingTabs.soap = false;
+        berhasil = true;
     }).fail(function(xhr) {
         console.error('[RALAN] Failed SOAP:', xhr.status, xhr.statusText, xhr.responseText);
         loadingTabs.soap = false;
         if (!loadedTabs.soap) $('#content-soap').html('<div class="alert alert-danger">Gagal memuat form SOAP (HTTP ' + xhr.status + ').</div>');
     }).always(function() {
         jalankanReloadTertunda('soap', loadSoap);
+        selesaikanPenungguSoap(berhasil);
     });
 }
 
@@ -699,6 +729,7 @@ $(document).ready(function() {
                 reloadRalanTable('soap');
                 reloadRalanTable('vital');
                 $('#soap-resume-hint').remove();
+                $('#soap-salin-hint').remove();
                 if (['disusun', 'tetap', 'terverifikasi'].indexOf(res.resume) !== -1) {
                     var pesan = res.resume === 'terverifikasi'
                         ? 'Resume sudah diverifikasi. Buka untuk cek data baru.'

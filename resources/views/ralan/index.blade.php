@@ -104,7 +104,7 @@
                             <div class="tab-content ralan-panel p-2 p-sm-3" id="myTabContent">
                                 <div class="tab-pane fade show active" id="riwayat" role="tabpanel">
                                     @if(isset($riwayat))
-                                        @include('riwayat.kunjungan', ['noRawatAktif' => $detailPasien->no_rawat, 'noRkmMedis' => $detailPasien->no_rkm_medis])
+                                        @include('riwayat.kunjungan', ['noRawatAktif' => $detailPasien->no_rawat, 'noRkmMedis' => $detailPasien->no_rkm_medis, 'salinKeSoap' => true])
                                     @else
                                         <p class="text-center mt-3">Data riwayat tidak ditemukan.</p>
                                     @endif
@@ -300,4 +300,5 @@
     };
 </script>
 <script src="{{ asset('js/ralan/ralan-core.js') }}?v={{ file_exists(public_path('js/ralan/ralan-core.js')) ? filemtime(public_path('js/ralan/ralan-core.js')) : time() }}"></script>
+<script src="{{ asset('js/ralan/salin-soap.js') }}?v={{ file_exists(public_path('js/ralan/salin-soap.js')) ? filemtime(public_path('js/ralan/salin-soap.js')) : time() }}"></script>
 @endpush
