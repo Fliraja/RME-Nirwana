@@ -1505,8 +1505,22 @@ a:hover {
 .batas-isian.lebih { color: #be123c; font-weight: 600; text-align: left; }
 
 /* Tab Riwayat bersama IGD, ralan, ranap (resources/views/riwayat/kunjungan.blade.php) */
+.riwayat-atas { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+.riwayat-atas-judul { font-size: 0.9rem; font-weight: 600; color: #334155; }
 .riwayat-kartu { border: 1px solid #e5e7eb; border-radius: var(--radius); background: #fff; margin-bottom: 0.75rem; }
-.riwayat-kepala { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; padding: 0.6rem 1rem; border-bottom: 1px solid #eef0f2; }
+.riwayat-kepala { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; padding: 0.6rem 1rem; border-bottom: 1px solid #eef0f2; }
+.riwayat-salin { margin-left: auto; }
+.riwayat-salin-buka:focus-visible, .riwayat-tautan:focus-visible { outline: 2px solid #0d7a4a; outline-offset: 2px; }
+.riwayat-salin-panel { min-width: 16rem; max-width: calc(100vw - 2rem); padding: 0.75rem; font-size: 0.85rem; }
+.riwayat-salin-grup { border: 0; margin: 0 0 0.5rem; padding: 0; }
+.riwayat-salin-judul { float: none; width: auto; font-size: 0.8rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem; padding: 0; }
+.riwayat-salin-panel .form-check { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.25rem; }
+.riwayat-salin-panel .form-check-input { margin-top: 0; }
+.riwayat-salin-panel .form-check-input:checked { background-color: #0d7a4a; border-color: #0d7a4a; }
+.riwayat-salin-panel .form-check-input:focus-visible { outline: 2px solid #0d7a4a; outline-offset: 2px; box-shadow: none; }
+.riwayat-salin-ket { font-size: 0.8rem; color: #64748b; margin: 0.5rem 0 0.6rem; line-height: 1.4; }
+.riwayat-tautan { padding: 0; vertical-align: baseline; color: #0d7a4a; font-weight: 600; font-size: inherit; text-decoration: underline; }
+.riwayat-tautan:hover { color: #0d7a4a; }
 .riwayat-tanggal { margin: 0; font-size: 0.95rem; font-weight: 600; color: #334155; }
 .riwayat-jenis { font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-sm); background: #f1f5f9; color: #475569; }
 .riwayat-meta { font-size: 0.8rem; color: #64748b; overflow-wrap: anywhere; }
@@ -1536,7 +1550,8 @@ a:hover {
 }
 @media (pointer: coarse) {
     .riwayat-lengkap summary { display: inline-flex; align-items: center; min-height: 44px; }
-    .riwayat-kaki .btn, .riwayat .page-link { min-height: 44px; display: inline-flex; align-items: center; }
+    .riwayat-kaki .btn, .riwayat .page-link, .riwayat-salin-buka, .riwayat-atas .btn, .riwayat-salin-panel .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .riwayat-salin-panel .form-check { min-height: 44px; }
 }
 
 /* Tombol pilihan berjajar (design.md bagian 12 dan 13): IGD asesmen dan formulir KFR ralan. */
