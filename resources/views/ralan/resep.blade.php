@@ -52,12 +52,18 @@
                                 </div>
                             </div>
 
+                            <datalist id="ralan-datalist-aturan">
+                                @foreach($masterAturan as $atp)
+                                    <option value="{{ $atp->aturan }}"></option>
+                                @endforeach
+                            </datalist>
+
                             <div class="table-responsive mt-3">
                                 <table class="table table-sm align-middle mb-2">
                                     <thead>
                                         <tr class="small text-muted">
                                             <th>Obat</th>
-                                            <th style="width: 80px;">Jumlah</th>
+                                            <th style="width: 120px;">Jumlah</th>
                                             <th>Aturan Pakai</th>
                                             <th style="width: 44px;"></th>
                                         </tr>

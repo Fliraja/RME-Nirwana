@@ -2,8 +2,15 @@
     $pesanKunci = $pesanKunci ?? null;
     $angka = fn ($n) => rtrim(rtrim(number_format((float) $n, 2, ',', '.'), '0'), ',');
     $kelasStatus = ['menunggu apotek' => 'resep-status-tunggu', 'diterima apotek' => 'resep-status-proses', 'diserahkan' => 'resume-status-ok'];
+    $kodeTerbuka = collect($daftarResep)
+        ->filter(fn ($r) => !$r->divalidasi)
+        ->flatMap(fn ($r) => collect($r->items)->pluck('kode_brng')
+            ->merge(collect($r->racikan)->flatMap(fn ($rk) => collect($rk->detail)->pluck('kode_brng'))))
+        ->unique()
+        ->values()
+        ->all();
 @endphp
-<div class="table-responsive">
+<div class="table-responsive" data-kode-terbuka="{{ json_encode($kodeTerbuka) }}">
     <table class="table table-bordered table-striped table-hover mt-2">
         <thead class="bg-light">
             <tr class="small">

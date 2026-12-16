@@ -6,6 +6,7 @@
     use App\Services\Kunjungan\RiwayatKunjungan as RK;
     $jam = fn ($waktu) => $waktu ? \Carbon\Carbon::parse($waktu)->format('d/m H.i') : '';
     $salinKeSoap = $salinKeSoap ?? false;
+    $salinKeResep = $salinKeResep ?? false;
 @endphp
 <div id="riwayatmedis" class="riwayat">
     @if($salinKeSoap)
@@ -46,23 +47,49 @@
                     @endif
                     · {{ $k->no_rawat }}
                 </span>
-                @if($salinKeSoap && $k->jenis === 'poli' && $k->soap && !$aktif)
-                    <div class="dropdown riwayat-salin" data-soap="{{ json_encode($k->soap) }}" data-tanggal="{{ RK::tanggal($k->tanggal) }}">
-                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle riwayat-salin-buka" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Salin ke SOAP</button>
-                        <div class="dropdown-menu dropdown-menu-end riwayat-salin-panel">
-                            <fieldset class="riwayat-salin-grup">
-                                <legend class="riwayat-salin-judul">Bagian yang disalin</legend>
-                                @foreach(['S' => 'Subjek', 'O' => 'Objek', 'A' => 'Assesmen', 'P' => 'Plan', 'I' => 'Instruksi'] as $kode => $labelSalin)
-                                    @php($kosong = $k->soap[$kode] === '')
-                                    <div class="form-check">
-                                        <input type="checkbox" class="form-check-input" name="bagian" value="{{ $kode }}" id="salin-{{ $loop->parent->index }}-{{ $kode }}" @disabled($kosong)>
-                                        <label class="form-check-label" for="salin-{{ $loop->parent->index }}-{{ $kode }}">{{ $labelSalin }}@if($kosong) (kosong)@endif</label>
-                                    </div>
-                                @endforeach
-                            </fieldset>
-                            <p class="riwayat-salin-ket">Isi masuk ke form SOAP hari ini. Periksa, lalu tekan Simpan.</p>
-                            <button type="button" class="btn btn-sm btn-resume-utama w-100" data-salin-soap>Salin &amp; buka SOAP</button>
-                        </div>
+                @php($bisaSalinSoap = $salinKeSoap && $k->jenis === 'poli' && $k->soap && !$aktif)
+                @php($bisaSalinResep = $salinKeResep && $k->jenis === 'poli' && !empty($k->obat_salin) && !$aktif)
+                @if($bisaSalinSoap || $bisaSalinResep)
+                    <div class="riwayat-aksi">
+                        @if($bisaSalinSoap)
+                            <div class="dropdown riwayat-salin" data-soap="{{ json_encode($k->soap) }}" data-tanggal="{{ RK::tanggal($k->tanggal) }}">
+                                <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle riwayat-salin-buka" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Salin ke SOAP</button>
+                                <div class="dropdown-menu dropdown-menu-end riwayat-salin-panel">
+                                    <fieldset class="riwayat-salin-grup">
+                                        <legend class="riwayat-salin-judul">Bagian yang disalin</legend>
+                                        @foreach(['S' => 'Subjek', 'O' => 'Objek', 'A' => 'Assesmen', 'P' => 'Plan', 'I' => 'Instruksi'] as $kode => $labelSalin)
+                                            @php($kosong = $k->soap[$kode] === '')
+                                            <div class="form-check">
+                                                <input type="checkbox" class="form-check-input" name="bagian" value="{{ $kode }}" id="salin-{{ $loop->parent->index }}-{{ $kode }}" @disabled($kosong)>
+                                                <label class="form-check-label" for="salin-{{ $loop->parent->index }}-{{ $kode }}">{{ $labelSalin }}@if($kosong) (kosong)@endif</label>
+                                            </div>
+                                        @endforeach
+                                    </fieldset>
+                                    <p class="riwayat-salin-ket">Isi masuk ke form SOAP hari ini. Periksa, lalu tekan Simpan.</p>
+                                    <button type="button" class="btn btn-sm btn-resume-utama w-100" data-salin-soap>Salin &amp; buka SOAP</button>
+                                </div>
+                            </div>
+                        @endif
+                        @if($bisaSalinResep)
+                            <div class="dropdown riwayat-salin-resep" data-resep="{{ json_encode($k->obat_salin) }}" data-tanggal="{{ RK::tanggal($k->tanggal) }}">
+                                <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle riwayat-salin-resep-buka" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Salin ke Resep</button>
+                                <div class="dropdown-menu dropdown-menu-end riwayat-salin-panel riwayat-salin-resep-panel">
+                                    <fieldset class="riwayat-salin-grup">
+                                        <legend class="riwayat-salin-judul">Obat yang disalin</legend>
+                                        <div class="riwayat-salin-daftar">
+                                            @foreach($k->obat_salin as $itemObat)
+                                                <div class="form-check">
+                                                    <input type="checkbox" class="form-check-input" name="obat_salin" value="{{ $itemObat['kode_brng'] }}" id="salin-resep-{{ $loop->parent->index }}-{{ $loop->index }}" @disabled(!$itemObat['bisa_disalin'])>
+                                                    <label class="form-check-label" for="salin-resep-{{ $loop->parent->index }}-{{ $loop->index }}">{{ $itemObat['nama'] }} ({{ $itemObat['jumlah_teks'] }} {{ $itemObat['satuan'] }}@if($itemObat['aturan'] !== '') · {{ $itemObat['aturan'] }}@endif)@if(!$itemObat['bisa_disalin']) ({{ $itemObat['alasan_mati'] }})@endif</label>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </fieldset>
+                                    <p class="riwayat-salin-ket">Masuk ke daftar tunggu tab Resep. Periksa jumlah dan aturan, lalu tekan Simpan Semua Obat.</p>
+                                    <button type="button" class="btn btn-sm btn-resume-utama w-100" data-salin-resep>Salin &amp; buka Resep</button>
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 @endif
             </header>

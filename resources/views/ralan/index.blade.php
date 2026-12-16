@@ -104,7 +104,12 @@
                             <div class="tab-content ralan-panel p-2 p-sm-3" id="myTabContent">
                                 <div class="tab-pane fade show active" id="riwayat" role="tabpanel">
                                     @if(isset($riwayat))
-                                        @include('riwayat.kunjungan', ['noRawatAktif' => $detailPasien->no_rawat, 'noRkmMedis' => $detailPasien->no_rkm_medis, 'salinKeSoap' => true])
+                                        @include('riwayat.kunjungan', [
+                                            'noRawatAktif' => $detailPasien->no_rawat,
+                                            'noRkmMedis' => $detailPasien->no_rkm_medis,
+                                            'salinKeSoap' => true,
+                                            'salinKeResep' => !($terkunciRanap ?? false),
+                                        ])
                                     @else
                                         <p class="text-center mt-3">Data riwayat tidak ditemukan.</p>
                                     @endif
