@@ -95,7 +95,7 @@
                         @endif
                     @else
                         @if($k->soap)
-                            @foreach(['S' => 'Subjektif', 'O' => 'Objektif', 'A' => 'Asesmen', 'P' => 'Plan'] as $b => $label)
+                            @foreach(['S' => 'Subjektif', 'O' => 'Objektif', 'A' => 'Asesmen', 'P' => 'Plan', 'I' => 'Instruksi'] as $b => $label)
                                 <dt>{{ $b }} · {{ $label }}</dt><dd>{{ $k->soap[$b] ?: '-' }}</dd>
                             @endforeach
                         @else

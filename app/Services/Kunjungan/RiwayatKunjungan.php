@@ -98,7 +98,13 @@ class RiwayatKunjungan
         if (!$p) {
             return null;
         }
-        $isi = ['S' => self::isi($p->keluhan), 'O' => self::isi($p->pemeriksaan), 'A' => self::isi($p->penilaian), 'P' => self::isi($p->rtl)];
+        $isi = [
+            'S' => self::isi($p->keluhan),
+            'O' => self::isi($p->pemeriksaan),
+            'A' => self::isi($p->penilaian),
+            'P' => self::isi($p->rtl),
+            'I' => self::isi($p->instruksi),
+        ];
 
         return array_filter($isi) ? $isi : null;
     }
