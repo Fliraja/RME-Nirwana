@@ -58,30 +58,31 @@ class RiwayatKunjungan
         $cppt = $this->cpptDokter($no);
         $lab = $this->lab($no);
         $radiologi = $this->radiologi($no);
-        $obat = $this->obat($no);
+        ['obat' => $obat, 'obat_salin' => $obatSalin] = $this->obatDanSalin($no);
 
-        return $reg->map(function ($r) use ($soap, $igd, $kamar, $dpjp, $cppt, $lab, $radiologi, $obat) {
+        return $reg->map(function ($r) use ($soap, $igd, $kamar, $dpjp, $cppt, $lab, $radiologi, $obat, $obatSalin) {
             $n = $r->no_rawat;
             $jenis = $r->status_lanjut === 'Ranap' ? 'ranap'
                 : ($r->kd_poli === config('rme.igd.kd_poli') ? 'igd' : 'poli');
 
             return (object) [
-                'no_rawat'  => $n,
-                'tanggal'   => $r->tgl_registrasi,
-                'jenis'     => $jenis,
-                'unit'      => match ($jenis) {
+                'no_rawat'   => $n,
+                'tanggal'    => $r->tgl_registrasi,
+                'jenis'      => $jenis,
+                'unit'       => match ($jenis) {
                     'ranap' => 'Rawat inap',
                     'igd'   => 'IGD',
                     default => trim($r->poliklinik->nm_poli ?? 'Poli'),
                 },
-                'dokter'    => $r->dokter->nm_dokter ?? null,
-                'lewat_igd' => $r->kd_poli === config('rme.igd.kd_poli'),
-                'soap'      => $this->soap($soap->get($n)),
-                'igd'       => $this->asesmenIgd($igd->get($n)),
-                'ranap'     => $jenis === 'ranap' ? $this->ranap($kamar->get($n, collect()), $dpjp->get($n, collect()), $cppt->get($n, collect())) : null,
-                'lab'       => $lab->get($n, ['jumlah' => 0, 'luar' => [], 'per_tanggal' => []]),
-                'radiologi' => $radiologi->get($n, collect())->all(),
-                'obat'      => $obat->get($n, collect())->all(),
+                'dokter'     => $r->dokter->nm_dokter ?? null,
+                'lewat_igd'  => $r->kd_poli === config('rme.igd.kd_poli'),
+                'soap'       => $this->soap($soap->get($n)),
+                'igd'        => $this->asesmenIgd($igd->get($n)),
+                'ranap'      => $jenis === 'ranap' ? $this->ranap($kamar->get($n, collect()), $dpjp->get($n, collect()), $cppt->get($n, collect())) : null,
+                'lab'        => $lab->get($n, ['jumlah' => 0, 'luar' => [], 'per_tanggal' => []]),
+                'radiologi'  => $radiologi->get($n, collect())->all(),
+                'obat'       => $obat->get($n, collect())->all(),
+                'obat_salin' => $obatSalin->get($n, collect())->all(),
             ];
         });
     }
@@ -213,23 +214,141 @@ class RiwayatKunjungan
             ->groupBy('no_rawat');
     }
 
-    /** Obat yang diberikan apotek, dijumlah per barang. BHP disaring dari namanya (pola resume ranap). */
-    private function obat(array $no): Collection
+    /**
+     * Obat yang diberikan apotek (untuk tampilan kartu dan PDF) serta daftar obat non-racikan yang
+     * siap disalin ke form Resep (beserta aturan pakai, stok gudang apotek, dan status aktif barang).
+     *
+     * @return array{obat: Collection, obat_salin: Collection}
+     */
+    private function obatDanSalin(array $no): array
     {
-        return DB::table('detail_pemberian_obat as o')
+        $resepBaris = DB::table('resep_obat as r')
+            ->join('resep_dokter as rd', 'rd.no_resep', '=', 'r.no_resep')
+            ->join('databarang as b', 'b.kode_brng', '=', 'rd.kode_brng')
+            ->whereIn('r.no_rawat', $no)
+            ->orderBy('r.tgl_peresepan')->orderBy('r.jam_peresepan')->orderBy('b.nama_brng')
+            ->get(['r.no_rawat', 'rd.kode_brng', 'b.nama_brng', 'b.kode_sat', 'b.status', 'rd.jml', 'rd.aturan_pakai'])
+            ->reject(fn ($r) => preg_match(ResumeRanapReferensi::BUKAN_OBAT, (string) $r->nama_brng));
+
+        $aturanResep = [];
+        foreach ($resepBaris as $r) {
+            $aturan = self::isi($r->aturan_pakai);
+            if ($aturan !== '') {
+                $aturanResep[$r->no_rawat][$r->kode_brng] = $aturan;
+            }
+        }
+
+        $pemberian = DB::table('detail_pemberian_obat as o')
             ->join('databarang as b', 'b.kode_brng', '=', 'o.kode_brng')
+            ->leftJoin('aturan_pakai as a', function ($j) {
+                $j->on('a.tgl_perawatan', '=', 'o.tgl_perawatan')
+                    ->on('a.jam', '=', 'o.jam')
+                    ->on('a.no_rawat', '=', 'o.no_rawat')
+                    ->on('a.kode_brng', '=', 'o.kode_brng');
+            })
+            ->leftJoin('detail_obat_racikan as dr', function ($j) {
+                $j->on('dr.tgl_perawatan', '=', 'o.tgl_perawatan')
+                    ->on('dr.jam', '=', 'o.jam')
+                    ->on('dr.no_rawat', '=', 'o.no_rawat')
+                    ->on('dr.kode_brng', '=', 'o.kode_brng');
+            })
             ->whereIn('o.no_rawat', $no)
-            ->groupBy('o.no_rawat', 'o.kode_brng', 'b.nama_brng', 'b.kode_sat')
-            ->orderByRaw('MIN(o.tgl_perawatan), MIN(o.jam)')
-            ->get(['o.no_rawat', 'b.nama_brng', 'b.kode_sat', DB::raw('SUM(o.jml) as jml')])
-            ->reject(fn ($o) => preg_match(ResumeRanapReferensi::BUKAN_OBAT, $o->nama_brng))
-            ->map(fn ($o) => [
-                'no_rawat' => $o->no_rawat,
-                'nama'     => trim($o->nama_brng),
-                'jumlah'   => rtrim(rtrim(number_format((float) $o->jml, 2, ',', '.'), '0'), ','),
-                'satuan'   => trim((string) $o->kode_sat),
-            ])
-            ->groupBy('no_rawat');
+            ->orderBy('o.tgl_perawatan')->orderBy('o.jam')->orderBy('b.nama_brng')
+            ->get(['o.no_rawat', 'o.kode_brng', 'b.nama_brng', 'b.kode_sat', 'b.status', 'o.jml', 'a.aturan', 'dr.no_racik']);
+
+        $adaPemberian = $pemberian->pluck('no_rawat')->unique()->flip();
+        $pemberianObat = $pemberian->reject(fn ($o) => preg_match(ResumeRanapReferensi::BUKAN_OBAT, (string) $o->nama_brng));
+
+        $obat = $pemberianObat->groupBy('no_rawat')->map(function (Collection $baris, string $noRawat) use ($aturanResep) {
+            return $baris->groupBy('kode_brng')->map(function (Collection $grup, string $kode) use ($noRawat, $aturanResep) {
+                $awal = $grup->first();
+                $aturan = $grup->map(fn ($x) => self::isi($x->aturan))->filter()->last()
+                    ?? ($aturanResep[$noRawat][$kode] ?? '');
+
+                return [
+                    'no_rawat' => $noRawat,
+                    'nama'     => trim((string) $awal->nama_brng),
+                    'jumlah'   => self::angka((float) $grup->sum('jml')),
+                    'satuan'   => trim((string) $awal->kode_sat),
+                    'aturan'   => $aturan,
+                ];
+            })->values();
+        });
+
+        $salinMentah = collect();
+
+        foreach ($pemberianObat->filter(fn ($o) => $o->no_racik === null)->groupBy('no_rawat') as $noRawat => $baris) {
+            $salinMentah->put($noRawat, $baris->groupBy('kode_brng')->map(function (Collection $grup, string $kode) use ($noRawat, $aturanResep) {
+                $awal = $grup->first();
+                $aturan = $grup->map(fn ($x) => self::isi($x->aturan))->filter()->last()
+                    ?? ($aturanResep[$noRawat][$kode] ?? '');
+
+                return [
+                    'kode_brng' => $kode,
+                    'nama'      => trim((string) $awal->nama_brng),
+                    'jumlah'    => round((float) $grup->sum('jml'), 2),
+                    'satuan'    => trim((string) $awal->kode_sat),
+                    'aturan'    => $aturan,
+                    'status'    => (string) $awal->status,
+                ];
+            })->values());
+        }
+
+        foreach ($resepBaris->groupBy('no_rawat') as $noRawat => $baris) {
+            if ($adaPemberian->has($noRawat)) {
+                continue;
+            }
+            $salinMentah->put($noRawat, $baris->groupBy('kode_brng')->map(function (Collection $grup, string $kode) {
+                $awal = $grup->first();
+                $aturan = $grup->map(fn ($x) => self::isi($x->aturan_pakai))->filter()->last() ?? '';
+
+                return [
+                    'kode_brng' => $kode,
+                    'nama'      => trim((string) $awal->nama_brng),
+                    'jumlah'    => round((float) $grup->sum('jml'), 2),
+                    'satuan'    => trim((string) $awal->kode_sat),
+                    'aturan'    => $aturan,
+                    'status'    => (string) $awal->status,
+                ];
+            })->values());
+        }
+
+        $semuaKode = $salinMentah->flatten(1)->pluck('kode_brng')->unique()->values()->all();
+        $stokMap = $semuaKode
+            ? DB::table('gudangbarang')
+                ->whereIn('kode_brng', $semuaKode)
+                ->where('kd_bangsal', (string) config('rme.obat.kd_bangsal_stok'))
+                ->pluck('stok', 'kode_brng')
+            : collect();
+
+        $obatSalin = $salinMentah->map(function (Collection $daftar) use ($stokMap) {
+            return $daftar->map(function (array $item) use ($stokMap) {
+                $stok = (float) ($stokMap[$item['kode_brng']] ?? 0);
+                $aktif = $item['status'] === '1';
+                $bisaDisalin = $aktif && $stok > 0;
+                $alasanMati = !$aktif ? 'tidak aktif' : ($stok <= 0 ? 'stok habis' : '');
+
+                return [
+                    'kode_brng'    => $item['kode_brng'],
+                    'nama'         => $item['nama'],
+                    'jumlah'       => $item['jumlah'],
+                    'jumlah_teks'  => self::angka($item['jumlah']),
+                    'satuan'       => $item['satuan'],
+                    'aturan'       => $item['aturan'],
+                    'stok'         => $stok,
+                    'aktif'        => $aktif,
+                    'bisa_disalin' => $bisaDisalin,
+                    'alasan_mati'  => $alasanMati,
+                ];
+            })->values();
+        });
+
+        return ['obat' => $obat, 'obat_salin' => $obatSalin];
+    }
+
+    private static function angka(float $nilai): string
+    {
+        return rtrim(rtrim(number_format($nilai, 2, ',', '.'), '0'), ',');
     }
 
     public static function tanggal(?string $tgl, string $format = 'd/m/Y'): string

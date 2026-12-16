@@ -179,13 +179,14 @@
                     @if(!$k->obat)
                         <dd class="riwayat-redup">Tidak ada obat dari apotek.</dd>
                     @else
+                        @php($barisObat = fn ($o) => "{$o['nama']} ({$o['jumlah']} {$o['satuan']})" . (($o['aturan'] ?? '') !== '' ? " · {$o['aturan']}" : ''))
                         @php($ringkas = array_slice($k->obat, 0, 5))
-                        <dd>{{ collect($ringkas)->map(fn ($o) => "{$o['nama']} ({$o['jumlah']} {$o['satuan']})")->implode("\n") }}</dd>
+                        <dd>{{ collect($ringkas)->map($barisObat)->implode("\n") }}</dd>
                         @if(count($k->obat) > 5)
                             <dd class="riwayat-blok">
                                 <details class="riwayat-lengkap">
                                     <summary>Lihat {{ count($k->obat) - 5 }} obat lainnya</summary>
-                                    <p class="riwayat-baris riwayat-daftar">{{ collect(array_slice($k->obat, 5))->map(fn ($o) => "{$o['nama']} ({$o['jumlah']} {$o['satuan']})")->implode("\n") }}</p>
+                                    <p class="riwayat-baris riwayat-daftar">{{ collect(array_slice($k->obat, 5))->map($barisObat)->implode("\n") }}</p>
                                 </details>
                             </dd>
                         @endif
