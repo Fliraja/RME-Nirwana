@@ -56,6 +56,7 @@ class RalanController extends Controller
                 AntrolBpjsUpdater::tandaiPerawat($data['detailPasien']->no_rawat, $data['detailPasien']->kd_pj);
 
                 $data['riwayat'] = app(RiwayatKunjungan::class)->halaman($data['detailPasien']->no_rkm_medis);
+                $data['terkunciRanap'] = app(\App\Services\Kunjungan\RawatInap::class)->sudahRanap($data['detailPasien']->no_rawat);
 
                 $data['riwayat']->appends($request->all());
             }
