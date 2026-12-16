@@ -300,4 +300,5 @@
     };
 </script>
 <script src="{{ asset('js/ralan/ralan-core.js') }}?v={{ file_exists(public_path('js/ralan/ralan-core.js')) ? filemtime(public_path('js/ralan/ralan-core.js')) : time() }}"></script>
+<script src="{{ asset('js/ralan/salin-soap.js') }}?v={{ file_exists(public_path('js/ralan/salin-soap.js')) ? filemtime(public_path('js/ralan/salin-soap.js')) : time() }}"></script>
 @endpush
