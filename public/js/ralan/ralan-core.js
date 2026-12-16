@@ -198,6 +198,36 @@ function loadVital(forceReload = false) {
     });
 }
 
+var penungguResep = [];
+
+function selesaikanPenungguResep(berhasil) {
+    if (loadingTabs.resep || pendingTabs.resep) return;
+    var antrean = penungguResep.splice(0);
+    for (var i = 0; i < antrean.length; i++) {
+        if (berhasil && $('#formResepObat').length > 0) {
+            antrean[i].resolve();
+        } else {
+            antrean[i].reject();
+        }
+    }
+}
+
+function pastikanResep() {
+    var d = $.Deferred();
+    if (currentNoRawat === "") {
+        return d.reject().promise();
+    }
+    if ($('#formResepObat').length > 0 && !loadingTabs.resep && !pendingTabs.resep) {
+        return d.resolve().promise();
+    }
+    if (loadedTabs.resep && !loadingTabs.resep && !pendingTabs.resep && $('#formResepObat').length === 0) {
+        return d.reject().promise();
+    }
+    penungguResep.push(d);
+    loadResep();
+    return d.promise();
+}
+
 function loadResep(forceReload = false) {
     if (currentNoRawat === "") return;
     if (loadedTabs.resep && !forceReload) return;
@@ -208,6 +238,7 @@ function loadResep(forceReload = false) {
     }
 
     loadingTabs.resep = true;
+    var berhasil = false;
     var url = ralanUrl('/ralan/get-resep-pasien/' + currentSafeNoRawat);
     $.ajax({
         url: url,
@@ -216,6 +247,7 @@ function loadResep(forceReload = false) {
             $('#content-resep').html(data);
             loadedTabs.resep = true;
             loadingTabs.resep = false;
+            berhasil = true;
             setTimeout(function() {
                 initSelect2();
                 window.Racikan && Racikan.pasang(document.getElementById('ralan-form-racikan'), {
@@ -236,6 +268,7 @@ function loadResep(forceReload = false) {
         },
         complete: function() {
             jalankanReloadTertunda('resep', loadResep);
+            selesaikanPenungguResep(berhasil);
         }
     });
 }
@@ -416,6 +449,51 @@ function kosongkanStaging(tbody) {
 }
 
 function clearStagingObat() { kosongkanStaging('#staging-obat'); }
+
+function tambahBarisStagingObat(item) {
+    var kode = String(item.kode || '');
+    var nama = String(item.nama || kode);
+    var satuan = String(item.satuan || '');
+    var jumlah = item.jumlah != null ? String(item.jumlah) : '1';
+    var aturan = item.aturan != null ? String(item.aturan) : '';
+
+    $('#staging-obat .staging-empty').remove();
+
+    var $tr = $('<tr>').attr('data-kode', kode).attr('data-nama', nama);
+    $('<td>').addClass('small').text(nama).appendTo($tr);
+
+    var $wadahJumlah = $('<div>').addClass('d-flex align-items-center gap-1');
+    $('<input>')
+        .attr({ type: 'number', min: '0.01', step: 'any', 'aria-label': 'Jumlah ' + nama })
+        .addClass('form-control form-control-sm staging-jumlah')
+        .val(jumlah)
+        .appendTo($wadahJumlah);
+    if (satuan !== '') {
+        $('<span>').addClass('text-muted small text-nowrap').text(satuan).appendTo($wadahJumlah);
+    }
+    $('<td>').addClass('small').append($wadahJumlah).appendTo($tr);
+
+    var $inputAturan = $('<input>')
+        .attr({
+            type: 'text',
+            maxlength: '150',
+            list: 'ralan-datalist-aturan',
+            placeholder: 'Isi aturan pakai...',
+            'aria-label': 'Aturan pakai ' + nama
+        })
+        .addClass('form-control form-control-sm staging-aturan')
+        .val(aturan);
+    $('<td>').addClass('small').append($inputAturan).appendTo($tr);
+
+    var $btnHapus = $('<button>')
+        .attr({ type: 'button', 'aria-label': 'Hapus ' + nama + ' dari daftar' })
+        .addClass('btn btn-sm btn-outline-danger border-0 staging-remove')
+        .append($('<i>').addClass('fas fa-times').attr('aria-hidden', 'true'));
+    $('<td>').addClass('text-center').append($btnHapus).appendTo($tr);
+
+    $('#staging-obat').append($tr);
+    return $tr;
+}
 
 function initSelect2() {
     initRemoteSelect('.kd_obat_ajax', {
@@ -828,24 +906,27 @@ $(document).ready(function() {
         var aturan = (aturanEl && aturanEl.tomselect) ? aturanEl.tomselect.getValue() : form.find('select[name="aturan_pakai"]').val();
 
         if (!kode) { tampilkanError('Silakan pilih obat terlebih dahulu.'); return; }
-        if (!jumlah || jumlah <= 0) { tampilkanError('Jumlah obat harus lebih dari 0.'); return; }
+        if (!jumlah || parseFloat(jumlah) <= 0) { tampilkanError('Jumlah obat harus lebih dari 0.'); return; }
         if (!aturan) { tampilkanError('Silakan isi aturan pakai.'); return; }
-        if ($('#staging-obat tr[data-kode="' + kode + '"]').length) { tampilkanError('Obat sudah ada di daftar.'); return; }
+        if ($('#staging-obat tr[data-kode]').filter(function() { return $(this).attr('data-kode') === kode; }).length) {
+            tampilkanError('Obat sudah ada di daftar.');
+            return;
+        }
 
-        var nama = (obatTs.options[kode] ? obatTs.options[kode].text : kode);
-        var esc = function(s) { return $('<div>').text(s).html(); };
-
-        $('#staging-obat .staging-empty').remove();
-        $('#staging-obat').append(
-            '<tr data-kode="' + esc(kode) + '" data-jumlah="' + esc(jumlah) + '" data-aturan="' + esc(aturan) + '">' +
-            '<td class="small">' + esc(nama) + '</td>' +
-            '<td class="small">' + esc(jumlah) + '</td>' +
-            '<td class="small">' + esc(aturan) + '</td>' +
-            '<td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger border-0 staging-remove"><i class="fas fa-times"></i></button></td>' +
-            '</tr>'
-        );
+        var opsi = obatTs && obatTs.options[kode] ? obatTs.options[kode] : {};
+        tambahBarisStagingObat({
+            kode: kode,
+            nama: opsi.text || kode,
+            satuan: opsi.satuan || '',
+            jumlah: jumlah,
+            aturan: aturan
+        });
 
         resetFormUmum();
+    });
+
+    $(document).on('input', '#staging-obat .staging-jumlah, #staging-obat .staging-aturan', function() {
+        $(this).removeClass('is-invalid');
     });
 
     // Simpan semua obat non-racikan sekaligus
@@ -854,13 +935,41 @@ $(document).ready(function() {
         if (!rows.length) { tampilkanError('Belum ada obat di daftar.'); return; }
 
         var obat = [];
+        var valid = true;
         rows.each(function() {
+            var $row = $(this);
+            var nama = $row.attr('data-nama') || $row.attr('data-kode');
+            var $jumlah = $row.find('.staging-jumlah');
+            var $aturan = $row.find('.staging-aturan');
+            var jumlah = String($jumlah.val() || '').trim();
+            var aturan = String($aturan.val() || '').trim();
+
+            if (!(parseFloat(jumlah) > 0)) {
+                $jumlah.addClass('is-invalid').trigger('focus');
+                tampilkanError('Jumlah untuk ' + nama + ' harus lebih dari 0.');
+                valid = false;
+                return false;
+            }
+            if (aturan === '') {
+                $aturan.addClass('is-invalid').trigger('focus');
+                tampilkanError('Isi aturan pakai untuk ' + nama + ' sebelum menyimpan.');
+                valid = false;
+                return false;
+            }
+            if (aturan.length > 150) {
+                $aturan.addClass('is-invalid').trigger('focus');
+                tampilkanError('Aturan pakai untuk ' + nama + ' paling banyak 150 karakter.');
+                valid = false;
+                return false;
+            }
+
             obat.push({
-                kode_obat: $(this).attr('data-kode'),
-                jumlah: $(this).attr('data-jumlah'),
-                aturan_pakai: $(this).attr('data-aturan')
+                kode_obat: $row.attr('data-kode'),
+                jumlah: jumlah,
+                aturan_pakai: aturan
             });
         });
+        if (!valid) return;
 
         var btn = $(this);
         var original = btn.html();
@@ -877,6 +986,7 @@ $(document).ready(function() {
             success: function(res) {
                 btn.prop('disabled', false).html(original);
                 tampilkanSukses(res.message || 'Resep obat berhasil disimpan');
+                $('#resep-salin-hint').remove();
                 clearStagingObat();
                 reloadResepTable();
             },
