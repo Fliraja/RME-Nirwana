@@ -67,6 +67,7 @@ function initRemoteSelect(selector, opts) {
         plugins: opts.multiple ? ['remove_button'] : [],
         load: function(query, callback) {
             if (query.length < minLen) return callback();
+            if (opts.segarkan) this.clearOptions(); // buang opsi pencarian lama supaya tidak ikut cocok dengan kata baru
             var params = new URLSearchParams({ search: query });
             if (opts.withNoRawat) params.append('no_rawat', currentNoRawat);
             fetch(opts.url + '?' + params.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
@@ -512,7 +513,12 @@ function initSelect2Lab() {
         multiple: true,
         withNoRawat: true,
         daftar: 'daftar pemeriksaan lab',
-        placeholder: 'Cari Pemeriksaan Lab...'
+        placeholder: 'Cari Pemeriksaan Lab...',
+        segarkan: true,
+        // Butir template diganti tag paketnya; handler change #select-lab lalu melewati paket yang sedang dimuat.
+        onItemAdd: function(data, ts) {
+            LabSubItem.pilihButir(ts, data.id, document.getElementById('list-template-checkbox'), ralanUrl('/ralan/get-templates-lab'));
+        }
     });
 }
 

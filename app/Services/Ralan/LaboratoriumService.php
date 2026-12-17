@@ -6,6 +6,7 @@ use App\Models\PermintaanLab;
 use App\Models\PermintaanPemeriksaanLab;
 use App\Models\PermintaanDetailPermintaanLab;
 use App\Models\TemplateLaboratorium;
+use App\Support\KelompokTemplateLab;
 use App\Support\NomorUrut;
 use App\Support\PenjaminResolver;
 use Carbon\Carbon;
@@ -29,25 +30,79 @@ class LaboratoriumService
 
         $target = PenjaminResolver::labPrefix($statusLanjut, $kdPj);
 
+        // Ketat: hanya kode RI/RJ sesuai rawat dan penjamin. Kode lama yang belum dinonaktifkan lab tidak tampil.
         $rows = DB::table('jns_perawatan_lab')
             ->where('status', '1')
-            ->where(function ($q) use ($target) {
-                $q->where('kd_jenis_prw', 'like', $target . '%')
-                  ->orWhereRaw("kd_jenis_prw NOT REGEXP '^R[IJ][UAB]'"); // legacy tetap muncul
-            })
+            ->where('kd_jenis_prw', 'like', $target . '%')
             ->where(function ($q) use ($search) {
                 $q->where('kd_jenis_prw', 'like', "%$search%")
                   ->orWhere('nm_perawatan', 'like', "%$search%");
             })
-            ->orderByRaw('CASE WHEN kd_jenis_prw LIKE ? THEN 0 ELSE 1 END', [$target . '%'])
             ->orderBy('kd_jenis_prw')
             ->limit(30)
             ->get();
 
-        return $rows->map(fn ($p) => [
-            'id'   => $p->kd_jenis_prw,
-            'text' => $p->kd_jenis_prw . ' - ' . $p->nm_perawatan,
+        $paket = $rows->map(fn ($p) => [
+            'id'    => $p->kd_jenis_prw,
+            'text'  => $p->kd_jenis_prw . ' - ' . $p->nm_perawatan,
+            'jenis' => 'paket',
+            'urut'  => 0,
         ])->all();
+
+        return array_merge($paket, $this->cariButir($search, $target));
+    }
+
+    /**
+     * Butir template yang namanya cocok, dari paket aktif dengan prefix yang sama. Memilih butir membuka paketnya
+     * dengan hanya id di `centang` yang tercentang; judul kelompok ikut membawa anak-anaknya.
+     */
+    private function cariButir(string $search, string $target): array
+    {
+        if (trim($search) === '') {
+            return [];
+        }
+
+        $cocok = DB::table('template_laboratorium as t')
+            ->join('jns_perawatan_lab as j', 'j.kd_jenis_prw', '=', 't.kd_jenis_prw')
+            ->where('j.status', '1')
+            ->where('j.kd_jenis_prw', 'like', $target . '%')
+            ->where('t.Pemeriksaan', 'like', "%$search%")
+            ->orderBy('j.kd_jenis_prw')->orderBy('t.urut')->orderBy('t.id_template')
+            ->limit(30)
+            ->get(['j.kd_jenis_prw', 'j.nm_perawatan', 't.id_template']);
+        if ($cocok->isEmpty()) {
+            return [];
+        }
+
+        $semua = DB::table('template_laboratorium')
+            ->whereIn('kd_jenis_prw', $cocok->pluck('kd_jenis_prw')->unique())
+            ->get(['kd_jenis_prw', 'id_template', 'Pemeriksaan', 'biaya_item', 'urut'])
+            ->groupBy('kd_jenis_prw');
+        $kelompok = $semua->map(fn ($rows) => KelompokTemplateLab::susun($rows));
+        $nama = $semua->map(fn ($rows) => $rows->mapWithKeys(fn ($r) => [(int) $r->id_template => trim($r->Pemeriksaan)]));
+
+        return $cocok->values()->map(function ($c, $i) use ($kelompok, $nama) {
+            $id = (int) $c->id_template;
+            $k = $kelompok[$c->kd_jenis_prw][$id];
+            $butir = $nama[$c->kd_jenis_prw][$id];
+            $namaPaket = trim($c->nm_perawatan);
+
+            $text = match (true) {
+                $k['judul'] !== null => "$butir · $namaPaket › " . $nama[$c->kd_jenis_prw][$k['judul']],
+                $k['anak'] !== []    => "$butir · $namaPaket (" . (count($k['anak']) + 1) . ' butir)',
+                default              => "$butir · $namaPaket",
+            };
+
+            return [
+                'id'      => 'butir:' . $c->kd_jenis_prw . ':' . $id,
+                'text'    => $text,
+                'jenis'   => 'butir',
+                'urut'    => 1 + $i, // TomSelect mengurutkan per urut: butir tetap sesuai urutan template, di bawah paket.
+                'kd'      => $c->kd_jenis_prw,
+                'paket'   => $c->kd_jenis_prw . ' - ' . $c->nm_perawatan,
+                'centang' => array_merge([$id], $k['anak']),
+            ];
+        })->all();
     }
 
     public function simpanPermintaan(array $data): array

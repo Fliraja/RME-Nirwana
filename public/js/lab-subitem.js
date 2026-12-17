@@ -4,6 +4,8 @@
  * sebagian, jadi tiap paket punya "Pilih semua" dan "Kosongkan", dan daftar berhenti di BARIS_MAKS
  * baris lalu berlanjut ke kolom di sampingnya. Checkbox bernama detail_lab[kd][], nama yang dibaca
  * LaboratoriumService.
+ * Pencarian juga mengembalikan butir template (jenis "butir"). Memilih butir menukar tagnya menjadi tag paket dan
+ * membuka paket itu dengan hanya butir tersebut tercentang (lihat pilihButir).
  */
 (function () {
     'use strict';
@@ -21,7 +23,8 @@
         grup.classList.toggle('lab-subitem-kosong', dipilih === 0);
     }
 
-    function buatGrup(kode, nama, daftar) {
+    /* centang: daftar id_template yang dicentang, atau null untuk semua. */
+    function buatGrup(kode, nama, daftar, centang) {
         var grup = document.createElement('fieldset');
         grup.className = 'lab-subitem-grup';
         grup.dataset.kd = kode;
@@ -40,8 +43,9 @@
             var id = 'lab-sub-' + kode.replace(/[^A-Za-z0-9_-]/g, '') + '-' + t.id_template;
             var baris = document.createElement('div');
             baris.className = 'form-check';
-            baris.innerHTML = '<input class="form-check-input" type="checkbox" checked><label class="form-check-label"></label>';
+            baris.innerHTML = '<input class="form-check-input" type="checkbox"><label class="form-check-label"></label>';
             var cb = baris.querySelector('input');
+            cb.checked = !centang || centang.indexOf(String(t.id_template)) !== -1;
             cb.id = id;
             cb.name = 'detail_lab[' + kode + '][]';
             cb.value = t.id_template;
@@ -65,27 +69,86 @@
         return grup;
     }
 
-    window.LabSubItem = {
+    /* Tambah centang tanpa mengubah centang lain yang sudah diatur dokter. */
+    function tambahCentang(grup, centang) {
+        grup.querySelectorAll('input[type="checkbox"]').forEach(function (c) {
+            if (centang.indexOf(c.value) !== -1) {
+                c.checked = true;
+            }
+        });
+        perbaruiHitungan(grup);
+    }
+
+    /* Paket yang sub-itemnya sedang dimuat, per wadah: kode -> daftar id yang akan dicentang, atau null untuk semua. */
+    function antrean(wadah) {
+        if (!wadah._labAntre) {
+            wadah._labAntre = {};
+        }
+        return wadah._labAntre;
+    }
+
+    var LabSubItem = window.LabSubItem = {
         /**
-         * Muat sub-item paket ke wadah. masihDipilih (opsional) dicek setelah data tiba, supaya paket
-         * yang sudah dihapus dari pilihan selama memuat tidak muncul lagi.
+         * centang (opsional) membatasi butir tercentang; paket yang sudah terbuka atau sedang dimuat hanya dapat centang tambahan.
+         * masihDipilih dicek setelah data tiba, supaya paket yang dihapus selama memuat tidak muncul lagi.
          */
-        muat: function (wadah, url, kode, nama, masihDipilih) {
-            if (!wadah || cariGrup(wadah, kode)) {
+        muat: function (wadah, url, kode, nama, masihDipilih, centang) {
+            if (!wadah) {
                 return;
             }
+            centang = centang ? centang.map(String) : null;
+            var grup = cariGrup(wadah, kode);
+            if (grup) {
+                centang && tambahCentang(grup, centang);
+                return;
+            }
+            var antre = antrean(wadah);
+            if (Object.prototype.hasOwnProperty.call(antre, kode)) {
+                if (centang && antre[kode]) {
+                    antre[kode] = antre[kode].concat(centang);
+                }
+                return;
+            }
+            antre[kode] = centang;
             fetch(url + '/' + encodeURIComponent(kode), { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
                 .then(function (r) { return r.json(); })
                 .then(function (daftar) {
+                    var dicentang = antre[kode];
+                    delete antre[kode];
                     if (!daftar || !daftar.length || cariGrup(wadah, kode)) {
                         return;
                     }
                     if (masihDipilih && !masihDipilih(kode)) {
                         return;
                     }
-                    wadah.appendChild(buatGrup(kode, nama, daftar));
+                    wadah.appendChild(buatGrup(kode, nama, daftar, dicentang));
                 })
-                .catch(function () { /* tanpa sub-item: seluruh paket tetap dikirim */ });
+                .catch(function () {
+                    /* tanpa sub-item: seluruh paket tetap dikirim */
+                    delete antre[kode];
+                });
+        },
+
+        /**
+         * Butir diganti tag paketnya, dibuka dengan hanya butir itu tercentang; true berarti pemanggil berhenti.
+         * muat dipanggil sebelum addItem, supaya onItemAdd paket tidak mencentang semua.
+         */
+        pilihButir: function (ts, nilai, wadah, url) {
+            var opsi = ts.options[nilai];
+            if (!opsi || opsi.jenis !== 'butir') {
+                return false;
+            }
+            ts.removeItem(nilai, true);
+            if (!ts.options[opsi.kd]) {
+                ts.addOption({ id: opsi.kd, text: opsi.paket, jenis: 'paket', urut: 0 });
+            }
+            LabSubItem.muat(wadah, url, opsi.kd, opsi.paket, function (kd) {
+                return ts.items.indexOf(kd) !== -1;
+            }, opsi.centang);
+            if (ts.items.indexOf(opsi.kd) === -1) {
+                ts.addItem(opsi.kd, true);
+            }
+            return true;
         },
 
         hapus: function (wadah, kode) {

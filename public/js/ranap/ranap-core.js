@@ -65,6 +65,7 @@ function initRemoteSelect(selector, opts) {
         plugins: opts.multiple ? ['remove_button'] : [],
         load: function(query, callback) {
             if (query.length < minLen) return callback();
+            if (opts.segarkan) this.clearOptions(); // buang opsi pencarian lama supaya tidak ikut cocok dengan kata baru
             var params = new URLSearchParams({ search: query });
             if (opts.withNoRawat) params.append('no_rawat', currentNoRawat);
             fetch(opts.url + '?' + params.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
@@ -833,11 +834,15 @@ function initLabHandlers() {
         url: ranapUrl('/ralan/search-pemeriksaan-lab'),
         daftar: 'daftar pemeriksaan lab',
         placeholder: 'Pilih pemeriksaan laboratorium ranap...',
+        segarkan: true,
         multiple: true,
         withNoRawat: true,
         // Sub-item paket lab: public/js/lab-subitem.js (sama dengan ralan dan IGD).
-        onItemAdd: function(item) {
+        onItemAdd: function(item, ts) {
             $('#detail-pemeriksaan-placeholder').addClass('d-none');
+            if (LabSubItem.pilihButir(ts, item.id, document.getElementById('list-template-checkbox'), ranapUrl('/ralan/get-templates-lab'))) {
+                return;
+            }
             LabSubItem.muat(document.getElementById('list-template-checkbox'), ranapUrl('/ralan/get-templates-lab'), item.id, item.text, function(kd) {
                 return !!tsLab && tsLab.items.indexOf(kd) !== -1;
             });
