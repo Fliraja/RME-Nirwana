@@ -94,7 +94,9 @@
             var hasil = gabung($textarea.val(), teksSalinan);
 
             if (hasil.cara !== 'lewat') {
-                $textarea.val(hasil.nilai).trigger('input');
+                $textarea.val(hasil.nilai);
+                // Event native: batas-isian.js mendengar lewat addEventListener, yang tidak terpanggil oleh .trigger() jQuery.
+                $textarea[0].dispatchEvent(new Event('input', { bubbles: true }));
                 terisi.push(LABEL[kode]);
                 if (hasil.cara === 'tambah') {
                     ditambah.push(LABEL[kode]);
