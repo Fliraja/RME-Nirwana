@@ -246,15 +246,13 @@ class RiwayatKunjungan
                     ->on('a.no_rawat', '=', 'o.no_rawat')
                     ->on('a.kode_brng', '=', 'o.kode_brng');
             })
-            ->leftJoin('detail_obat_racikan as dr', function ($j) {
-                $j->on('dr.tgl_perawatan', '=', 'o.tgl_perawatan')
-                    ->on('dr.jam', '=', 'o.jam')
-                    ->on('dr.no_rawat', '=', 'o.no_rawat')
-                    ->on('dr.kode_brng', '=', 'o.kode_brng');
-            })
             ->whereIn('o.no_rawat', $no)
             ->orderBy('o.tgl_perawatan')->orderBy('o.jam')->orderBy('b.nama_brng')
-            ->get(['o.no_rawat', 'o.kode_brng', 'b.nama_brng', 'b.kode_sat', 'b.status', 'o.jml', 'a.aturan', 'dr.no_racik']);
+            ->select(['o.no_rawat', 'o.kode_brng', 'b.nama_brng', 'b.kode_sat', 'b.status', 'o.jml', 'a.aturan'])
+            // EXISTS, bukan join: satu obat bisa ada di beberapa racikan pada jam yang sama, dan join
+            // akan menggandakan baris pemberian sehingga jumlahnya ikut terhitung dua kali.
+            ->selectRaw('EXISTS (SELECT 1 FROM detail_obat_racikan dr WHERE dr.tgl_perawatan = o.tgl_perawatan AND dr.jam = o.jam AND dr.no_rawat = o.no_rawat AND dr.kode_brng = o.kode_brng) as racikan')
+            ->get();
 
         $adaPemberian = $pemberian->pluck('no_rawat')->unique()->flip();
         $pemberianObat = $pemberian->reject(fn ($o) => preg_match(ResumeRanapReferensi::BUKAN_OBAT, (string) $o->nama_brng));
@@ -277,7 +275,7 @@ class RiwayatKunjungan
 
         $salinMentah = collect();
 
-        foreach ($pemberianObat->filter(fn ($o) => $o->no_racik === null)->groupBy('no_rawat') as $noRawat => $baris) {
+        foreach ($pemberianObat->reject(fn ($o) => (bool) $o->racikan)->groupBy('no_rawat') as $noRawat => $baris) {
             $salinMentah->put($noRawat, $baris->groupBy('kode_brng')->map(function (Collection $grup, string $kode) use ($noRawat, $aturanResep) {
                 $awal = $grup->first();
                 $aturan = $grup->map(fn ($x) => self::isi($x->aturan))->filter()->last()
