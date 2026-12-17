@@ -7,7 +7,7 @@
 <div class="container-fluid">
 
     @if($action == 'view' && $detailPasien)
-        <a href="{{ route('ralan.index') }}" class="halaman-kembali"><i class="fas fa-arrow-left" aria-hidden="true"></i> Daftar pasien rawat jalan</a>
+        <a href="{{ route('ralan.index') }}" class="halaman-kembali"><i class="fas fa-arrow-left" aria-hidden="true"></i> Kembali ke Daftar pasien rawat jalan</a>
         <div class="row">
             <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
                 <div class="card shadow-sm">
