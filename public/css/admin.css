@@ -1652,3 +1652,11 @@ a:hover {
 @media (max-width: 767.98px) {
     .racikan-aksi .btn { flex: 1; }
 }
+
+/* Tautan kembali di atas halaman pasien, pola sama dengan .igd-kembali (design.md bagian 5). */
+.halaman-kembali { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #0d7a4a; text-decoration: none; margin-bottom: 0.6rem; min-height: 32px; }
+.halaman-kembali:hover { text-decoration: underline; }
+.halaman-kembali:focus-visible { outline: 2px solid #0d7a4a; outline-offset: 2px; }
+@media (pointer: coarse) {
+    .halaman-kembali { min-height: 44px; }
+}

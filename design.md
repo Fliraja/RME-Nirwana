@@ -48,6 +48,7 @@ Token di `:root` `admin.css`. Palet inti: hijau RS + slate. Kuning/merah/biru ha
 
 ## 5. Komponen
 
+- **Tautan kembali (`.halaman-kembali`, IGD: `.igd-kembali`):** di atas halaman pasien, sebelum kartu/kepala pasien. Teks hijau `#0d7a4a` dengan ikon panah kiri, menyebut tujuannya ("Daftar pasien rawat jalan", "Daftar pasien IGD"), bukan "Kembali". Target sentuh 44px di layar sentuh.
 - **Kartu kerja (`ralan-card`):** kepala = judul + badge status di kiri, aksi di kanan; badan = isi.
 - **Tombol:** satu aksi utama per kartu (latar `--primary-dark`, teks putih). Aksi lain outline slate. Hapus = outline merah. Label kata kerja spesifik ("Simpan & Verifikasi", "Cetak PDF", "Perbarui"), tanpa panah hiasan.
 - **Badge status:** hanya untuk status nyata (otomatis/diverifikasi, sumber data). Bentuk kotak radius kecil, tanpa titik/glow.

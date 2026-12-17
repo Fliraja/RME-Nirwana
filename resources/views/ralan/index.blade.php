@@ -7,6 +7,7 @@
 <div class="container-fluid">
 
     @if($action == 'view' && $detailPasien)
+        <a href="{{ route('ralan.index') }}" class="halaman-kembali"><i class="fas fa-arrow-left" aria-hidden="true"></i> Daftar pasien rawat jalan</a>
         <div class="row">
             <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
                 <div class="card shadow-sm">
@@ -169,14 +170,6 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        
-                        <hr class="my-4">
-                        
-                        <div class="d-flex gap-2">
-                            <a href="{{ route('ralan.index') }}" class="btn btn-secondary">
-                                <i class="fas fa-arrow-left me-1"></i> Kembali
-                            </a>
                         </div>
                     </div>
                 </div>
