@@ -29,17 +29,14 @@ class LaboratoriumService
 
         $target = PenjaminResolver::labPrefix($statusLanjut, $kdPj);
 
+        // Ketat: hanya kode RI/RJ sesuai rawat dan penjamin. Kode lama yang belum dinonaktifkan lab tidak tampil.
         $rows = DB::table('jns_perawatan_lab')
             ->where('status', '1')
-            ->where(function ($q) use ($target) {
-                $q->where('kd_jenis_prw', 'like', $target . '%')
-                  ->orWhereRaw("kd_jenis_prw NOT REGEXP '^R[IJ][UAB]'"); // legacy tetap muncul
-            })
+            ->where('kd_jenis_prw', 'like', $target . '%')
             ->where(function ($q) use ($search) {
                 $q->where('kd_jenis_prw', 'like', "%$search%")
                   ->orWhere('nm_perawatan', 'like', "%$search%");
             })
-            ->orderByRaw('CASE WHEN kd_jenis_prw LIKE ? THEN 0 ELSE 1 END', [$target . '%'])
             ->orderBy('kd_jenis_prw')
             ->limit(30)
             ->get();
