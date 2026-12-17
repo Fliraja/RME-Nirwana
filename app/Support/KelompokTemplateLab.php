@@ -3,9 +3,8 @@
 namespace App\Support;
 
 /**
- * Kelompok judul dan anak di template satu paket lab. Template tidak menyimpan hubungan itu, jadi ditebak dari biaya:
- * baris berbiaya adalah judul (DARAH LENGKAP 87.000), baris berbiaya 0 sesudahnya adalah anaknya (Leukosit, Hemoglobin)
- * sampai judul berikutnya.
+ * Template tidak menyimpan hubungan judul-anak, jadi ditebak dari biaya: baris berbiaya = judul (DARAH LENGKAP),
+ * baris berbiaya 0 sesudahnya = anak sampai judul berikutnya.
  */
 final class KelompokTemplateLab
 {

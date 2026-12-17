@@ -89,10 +89,8 @@
 
     var LabSubItem = window.LabSubItem = {
         /**
-         * Muat sub-item paket ke wadah. masihDipilih (opsional) dicek setelah data tiba, supaya paket
-         * yang sudah dihapus dari pilihan selama memuat tidak muncul lagi. centang (opsional) membatasi
-         * butir yang tercentang; tanpa centang semua tercentang. Paket yang sudah terbuka hanya
-         * mendapat centang tambahan, dan paket yang sedang dimuat tidak diminta dua kali.
+         * centang (opsional) membatasi butir tercentang; paket yang sudah terbuka atau sedang dimuat hanya dapat centang tambahan.
+         * masihDipilih dicek setelah data tiba, supaya paket yang dihapus selama memuat tidak muncul lagi.
          */
         muat: function (wadah, url, kode, nama, masihDipilih, centang) {
             if (!wadah) {
@@ -132,10 +130,8 @@
         },
 
         /**
-         * Dipanggil dari onItemAdd TomSelect. Bila nilai adalah butir, tagnya diganti tag paket dan paket dibuka
-         * dengan hanya butir itu tercentang; mengembalikan true supaya pemanggil tidak memuat paket lagi.
-         * Sub-item dimuat sebelum tag paket ditambahkan, karena onItemAdd untuk tag paket memanggil muat tanpa
-         * centang dan permintaan itu harus kalah dari yang ini.
+         * Butir diganti tag paketnya, dibuka dengan hanya butir itu tercentang; true berarti pemanggil berhenti.
+         * muat dipanggil sebelum addItem, supaya onItemAdd paket tidak mencentang semua.
          */
         pilihButir: function (ts, nilai, wadah, url) {
             var opsi = ts.options[nilai];
