@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="container-fluid">
-    <a href="{{ route('ranap.index') }}" class="halaman-kembali"><i class="fas fa-arrow-left" aria-hidden="true"></i> Daftar pasien rawat inap</a>
+    <a href="{{ route('ranap.index') }}" class="halaman-kembali"><i class="fas fa-arrow-left" aria-hidden="true"></i> Kembali ke Daftar pasien rawat inap</a>
     <div class="row">
         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
             <div class="card shadow-sm">
