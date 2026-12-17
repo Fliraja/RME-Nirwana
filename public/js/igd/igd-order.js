@@ -48,6 +48,9 @@
             render: { no_results: TeksPilihan.tidakDitemukan(daftar) },
             shouldLoad: function (q) { return q.length >= 2; },
             load: function (q, cb) {
+                if (denganTemplate) {
+                    this.clearOptions(); // opsi butir lama tidak boleh ikut cocok dengan kata baru
+                }
                 var p = new URLSearchParams({ search: q, no_rawat: cfg.noRawat });
                 fetch(url + '?' + p.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
                     .then(function (r) { return r.json(); }).then(cb).catch(function () { cb(); });

@@ -81,7 +81,7 @@ class LaboratoriumService
         $kelompok = $semua->map(fn ($rows) => KelompokTemplateLab::susun($rows));
         $nama = $semua->map(fn ($rows) => $rows->mapWithKeys(fn ($r) => [(int) $r->id_template => trim($r->Pemeriksaan)]));
 
-        return $cocok->map(function ($c) use ($kelompok, $nama) {
+        return $cocok->values()->map(function ($c, $i) use ($kelompok, $nama) {
             $id = (int) $c->id_template;
             $k = $kelompok[$c->kd_jenis_prw][$id];
             $butir = $nama[$c->kd_jenis_prw][$id];
@@ -97,7 +97,7 @@ class LaboratoriumService
                 'id'      => 'butir:' . $c->kd_jenis_prw . ':' . $id,
                 'text'    => $text,
                 'jenis'   => 'butir',
-                'urut'    => 1,
+                'urut'    => 1 + $i, // TomSelect mengurutkan per urut: butir tetap sesuai urutan template, di bawah paket.
                 'kd'      => $c->kd_jenis_prw,
                 'paket'   => $c->kd_jenis_prw . ' - ' . $c->nm_perawatan,
                 'centang' => array_merge([$id], $k['anak']),
