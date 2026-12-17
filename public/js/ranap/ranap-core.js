@@ -836,8 +836,11 @@ function initLabHandlers() {
         multiple: true,
         withNoRawat: true,
         // Sub-item paket lab: public/js/lab-subitem.js (sama dengan ralan dan IGD).
-        onItemAdd: function(item) {
+        onItemAdd: function(item, ts) {
             $('#detail-pemeriksaan-placeholder').addClass('d-none');
+            if (LabSubItem.pilihButir(ts, item.id, document.getElementById('list-template-checkbox'), ranapUrl('/ralan/get-templates-lab'))) {
+                return;
+            }
             LabSubItem.muat(document.getElementById('list-template-checkbox'), ranapUrl('/ralan/get-templates-lab'), item.id, item.text, function(kd) {
                 return !!tsLab && tsLab.items.indexOf(kd) !== -1;
             });

@@ -41,6 +41,7 @@
             valueField: 'id',
             labelField: 'text',
             searchField: 'text',
+            sortField: [{ field: 'urut', direction: 'asc' }, { field: '$score' }],
             maxOptions: 50,
             loadThrottle: 300,
             plugins: ['remove_button'],
@@ -310,6 +311,9 @@
         if (formLab) {
             var tsLab = pilihanJarak(formLab.querySelector('select'), cfg.routes.cariLab, 'daftar pemeriksaan lab', function (nilai) {
                 var ts = this;
+                if (LabSubItem.pilihButir(ts, nilai, formLab.querySelector('.lab-subitem'), cfg.routes.templateLab)) {
+                    return;
+                }
                 var opsi = ts.options[nilai];
                 LabSubItem.muat(formLab.querySelector('.lab-subitem'), cfg.routes.templateLab, nilai, opsi ? opsi.text : nilai,
                     function (kd) { return ts.items.indexOf(kd) !== -1; });

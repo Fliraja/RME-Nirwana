@@ -512,7 +512,11 @@ function initSelect2Lab() {
         multiple: true,
         withNoRawat: true,
         daftar: 'daftar pemeriksaan lab',
-        placeholder: 'Cari Pemeriksaan Lab...'
+        placeholder: 'Cari Pemeriksaan Lab...',
+        // Butir template diganti tag paketnya; handler change #select-lab lalu melewati paket yang sedang dimuat.
+        onItemAdd: function(data, ts) {
+            LabSubItem.pilihButir(ts, data.id, document.getElementById('list-template-checkbox'), ralanUrl('/ralan/get-templates-lab'));
+        }
     });
 }
 
