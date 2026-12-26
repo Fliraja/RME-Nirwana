@@ -9,7 +9,7 @@
             <span class="igd-kepala-rm">RM {{ $reg->no_rkm_medis }} · {{ $reg->no_rawat }}</span>
         </h2>
         <ul class="igd-chips">
-            <li class="igd-chip">{{ $reg->jk === 'P' ? 'Perempuan' : 'Laki-laki' }}, {{ $reg->umurdaftar }} {{ $reg->sttsumur }}</li>
+            <li class="igd-chip">{{ $reg->jk === 'P' ? 'Perempuan' : 'Laki-laki' }}, {{ $reg->umurdaftar }} {{ $reg->sttsumur }}{{ \App\Support\TanggalLahir::sufiks($reg->tgl_lahir ?? null) }}</li>
             <li class="igd-chip">{{ $reg->png_jawab ?? '-' }}</li>
             <li class="igd-chip">Reg. {{ $reg->nm_dokter ?? '-' }}</li>
             @if($kepala['alergi'])
