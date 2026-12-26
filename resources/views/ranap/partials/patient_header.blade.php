@@ -39,7 +39,7 @@
                     <tr>
                         <td class="fw-bold text-muted">JK / Umur</td>
                         <td class="fw-semibold">
-                            {{ $detailPasien->pasien->jk == 'L' ? 'Laki-Laki' : 'Perempuan' }}, {{ $detailPasien->pasien->umur }}
+                            {{ $detailPasien->pasien->jk == 'L' ? 'Laki-Laki' : 'Perempuan' }}, {{ $detailPasien->pasien->umur }}{{ \App\Support\TanggalLahir::sufiks($detailPasien->pasien->tgl_lahir) }}
                         </td>
                     </tr>
                 </tbody>

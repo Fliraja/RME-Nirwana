@@ -40,7 +40,7 @@
                                     <tbody>
                                         <tr>
                                             <td class="fw-bold text-muted" style="width: 40%">Umur</td>
-                                            <td class="fw-semibold">{{ $detailPasien->pasien->umur }}</td>
+                                            <td class="fw-semibold">{{ $detailPasien->pasien->umur }}{{ \App\Support\TanggalLahir::sufiks($detailPasien->pasien->tgl_lahir) }}</td>
                                         </tr>
                                         <tr>
                                             <td class="fw-bold text-muted">Jenis Bayar</td>
