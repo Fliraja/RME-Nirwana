@@ -39,6 +39,21 @@ class StokObatService
         return $hasil->sortBy('urut')->values()->all();
     }
 
+    /**
+     * Semua barang aktif untuk pembaca resep ketik bebas, yang mencocokkan nama di browser.
+     *
+     * @return list<array{kode: string, nama: string, sat: string, stok: float}>
+     */
+    public function katalog(): array
+    {
+        return $this->barangAktif()->get()->map(fn ($b) => [
+            'kode' => (string) $b->kode_brng,
+            'nama' => (string) $b->nama_brng,
+            'sat'  => (string) $b->kode_sat,
+            'stok' => (float) $b->stok,
+        ])->all();
+    }
+
     private function barangAktif(): Builder
     {
         return DB::table('databarang as b')

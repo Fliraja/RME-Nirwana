@@ -20,21 +20,54 @@ class ResepService
     private const KOSONG_TGL = '0000-00-00';
     private const KOSONG_JAM = '00:00:00';
 
-    public function __construct(private StokObatService $stok) {}
+    public function __construct(private StokObatService $stok, private PadananObat $padanan) {}
+
+    /**
+     * Obat dan racikan dari kotak ketik bebas: tersimpan semua atau tidak sama sekali.
+     * Aturan pakainya tidak masuk master, supaya daftar pilihan tidak dipenuhi variasi ketikan.
+     *
+     * @param array $obat    seperti $items di tambahObat
+     * @param array $racikan daftar $racikan seperti di tambahRacikan
+     * @param list<array{kunci: string, dosis: string, kode_brng: string}> $padanan
+     */
+    public function simpanKetikan(string $noRawat, array $obat, array $racikan, array $padanan, string $kdDokter): array
+    {
+        $kode = array_column($obat, 'kode_obat');
+        foreach ($racikan as $r) {
+            $kode = array_merge($kode, array_column($r['detail'], 'kode_brng'));
+        }
+        $this->tolakGanda($kode, 'ditulis lebih dari sekali. Satu obat hanya bisa dicatat sekali dalam satu resep, termasuk sebagai bahan racikan.');
+
+        return NomorUrut::denganRetry(function () use ($noRawat, $obat, $racikan, $padanan, $kdDokter, $kode) {
+            // Dikunci sebelum pembacaan apa pun, supaya resep yang baru disimpan dokter lain ikut terlihat.
+            DB::table('reg_periksa')->where('no_rawat', $noRawat)->lockForUpdate()->value('no_rawat');
+            $this->pastikanAdaStok($kode);
+
+            $noResep = $obat ? $this->tambahObat($noRawat, $obat, $kdDokter, false)['no_resep'] : null;
+            foreach ($racikan as $r) {
+                $noResep = $this->tambahRacikan($noRawat, $r, $kdDokter, false)['no_resep'];
+            }
+            $this->padanan->ingat($kdDokter, array_values(array_filter($padanan, fn ($p) => in_array($p['kode_brng'], $kode, true))));
+
+            return ['no_resep' => $noResep];
+        });
+    }
 
     /** @param array<int, array{kode_obat: string, jumlah: int|float, aturan_pakai: string}> $items */
-    public function tambahObat(string $noRawat, array $items, string $kdDokter): array
+    public function tambahObat(string $noRawat, array $items, string $kdDokter, bool $simpanAturan = true): array
     {
         $kode = array_column($items, 'kode_obat');
         $this->tolakGanda($kode, 'ada lebih dari sekali di daftar. Gabungkan jumlahnya menjadi satu baris.');
         $this->pastikanAdaStok($kode);
 
-        return NomorUrut::denganRetry(function () use ($noRawat, $items, $kdDokter, $kode) {
+        return NomorUrut::denganRetry(function () use ($noRawat, $items, $kdDokter, $kode, $simpanAturan) {
             $noResep = $this->resepTerbuka($noRawat, $kdDokter);
             $this->pastikanBelumAdaDiResep($noResep, $kode);
 
             foreach ($items as $item) {
-                $this->simpanAturan($item['aturan_pakai']);
+                if ($simpanAturan) {
+                    $this->simpanAturan($item['aturan_pakai']);
+                }
                 DB::table('resep_dokter')->insert([
                     'no_resep' => $noResep, 'kode_brng' => $item['kode_obat'],
                     'jml' => $item['jumlah'], 'aturan_pakai' => $item['aturan_pakai'],
@@ -53,16 +86,18 @@ class ResepService
      * @param array{nama_racik: string, kd_racik: string, jml_dr: int, aturan_pakai: string, keterangan?: string,
      *              detail: array<int, array{kode_brng: string, p1: float, p2: float, kandungan?: string}>} $racikan
      */
-    public function tambahRacikan(string $noRawat, array $racikan, string $kdDokter): array
+    public function tambahRacikan(string $noRawat, array $racikan, string $kdDokter, bool $simpanAturan = true): array
     {
         $kode = array_column($racikan['detail'], 'kode_brng');
         $this->tolakGanda($kode, 'ada lebih dari sekali di bahan racikan. Satukan dosisnya di satu baris.');
         $this->pastikanAdaStok($kode);
 
-        return NomorUrut::denganRetry(function () use ($noRawat, $racikan, $kdDokter, $kode) {
+        return NomorUrut::denganRetry(function () use ($noRawat, $racikan, $kdDokter, $kode, $simpanAturan) {
             $noResep = $this->resepTerbuka($noRawat, $kdDokter);
             $this->pastikanBelumAdaDiResep($noResep, $kode);
-            $this->simpanAturan($racikan['aturan_pakai']);
+            if ($simpanAturan) {
+                $this->simpanAturan($racikan['aturan_pakai']);
+            }
 
             // no_racik varchar(2): MAX() teks menganggap "9" > "10".
             $noRacik = (int) DB::table('resep_dokter_racikan')->where('no_resep', $noResep)->max(DB::raw('CAST(no_racik AS UNSIGNED)')) + 1;
