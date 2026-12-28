@@ -224,14 +224,13 @@
             ul.appendChild(li);
 
             li.ts = window.TomSelect ? new TomSelect(li.querySelector('select'), {
-                valueField: 'id', labelField: 'text', searchField: 'text', maxItems: 1, maxOptions: 50, loadThrottle: 300,
+                valueField: 'id', labelField: 'text', searchField: CariObat.searchField, maxItems: 1, maxOptions: 50, loadThrottle: 300,
                 refreshThrottle: 0,
-                sortField: [{ field: 'urut', direction: 'asc' }, { field: '$score' }],
+                sortField: CariObat.sortField,
                 render: { option: renderOpsi, no_results: window.TeksPilihan ? TeksPilihan.tidakDitemukan('daftar obat') : undefined },
                 shouldLoad: function (q) { return q.length >= 3; },
                 load: function (q, cb) {
-                    fetch(opsi.urlCariObat + '?' + new URLSearchParams({ search: q }).toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
-                        .then(function (r) { return r.json(); }).then(cb).catch(function () { cb(); });
+                    CariObat.muat(this, opsi.urlCariObat, q, cb);
                 },
                 onItemAdd: function (nilai) { pilihObat(li, this.options[nilai] || { id: nilai, text: nilai }); },
                 onItemRemove: function () { li.kode = null; semua(); }
