@@ -1,4 +1,4 @@
-{{-- $resepTerakhir: kunjungan poli terakhir yang punya obat, dari RiwayatKunjungan::resepTerakhir(). --}}
+{{-- $resepTerakhir: kunjungan terakhir ke dokter dan poli yang sama, dari RiwayatKunjungan::resepTerakhir(). --}}
 @php($tanggalResep = \App\Services\Kunjungan\RiwayatKunjungan::tanggal($resepTerakhir->tanggal))
 <div class="salin-resep" data-resep="{{ json_encode($resepTerakhir->obat_salin) }}" data-tanggal="{{ $tanggalResep }}">
     <button type="button" class="btn btn-sm btn-outline-secondary salin-resep-buka" data-buka-salin-resep aria-expanded="false" aria-controls="salin-resep-panel">

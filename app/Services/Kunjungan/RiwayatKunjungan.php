@@ -32,15 +32,17 @@ class RiwayatKunjungan
     }
 
     /**
-     * Kunjungan poli lain terbaru yang punya obat non-racikan, untuk panel "Salin resep terakhir".
+     * Kunjungan sebelumnya ke dokter dan poli yang sama, terbaru yang punya obat non-racikan,
+     * untuk panel "Salin resep terakhir".
      * Hanya memuat obat; dicari di 10 kunjungan terakhir supaya pasien lama tidak memberatkan tab Resep.
      */
-    public function resepTerakhir(string $noRkmMedis, string $kecualiNoRawat): ?object
+    public function resepTerakhir(RegPeriksa $kunjungan): ?object
     {
-        $reg = $this->dasar($noRkmMedis)
-            ->where('no_rawat', '!=', $kecualiNoRawat)
+        $reg = $this->dasar($kunjungan->no_rkm_medis)
+            ->where('no_rawat', '!=', $kunjungan->no_rawat)
             ->where('status_lanjut', '!=', 'Ranap')
-            ->where('kd_poli', '!=', config('rme.igd.kd_poli'))
+            ->where('kd_dokter', $kunjungan->kd_dokter)
+            ->where('kd_poli', $kunjungan->kd_poli)
             ->limit(10)
             ->get();
         if ($reg->isEmpty()) {

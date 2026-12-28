@@ -44,7 +44,7 @@ class ResepController extends Controller
         $pasien = RegPeriksa::where('no_rawat', $no_rawat)->first();
 
         $pesanKunci = $this->rawatInap->pesanKunci($no_rawat);
-        $resepTerakhir = $pasien && !$pesanKunci ? $riwayat->resepTerakhir($pasien->no_rkm_medis, $no_rawat) : null;
+        $resepTerakhir = $pasien && !$pesanKunci ? $riwayat->resepTerakhir($pasien) : null;
 
         return view('ralan.resep', compact('daftarResep', 'pasien', 'masterAturan', 'masterMetode', 'pesanKunci', 'resepTerakhir'));
     }
