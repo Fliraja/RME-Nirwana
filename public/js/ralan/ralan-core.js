@@ -229,6 +229,7 @@ function loadResep(forceReload = false) {
                         reloadResepTable();
                     }
                 });
+                pasangResepKetik();
             }, 100);
         },
         error: function(xhr) {
@@ -240,6 +241,31 @@ function loadResep(forceReload = false) {
             jalankanReloadTertunda('resep', loadResep);
         }
     });
+}
+
+function pasangResepKetik() {
+    var ketik = ResepKetik.pasang(document.getElementById('ralan-resep-ketik'), {
+        noRawat: currentNoRawat,
+        urlKatalog: window.RALAN.routes.katalogObat,
+        urlSimpan: window.RALAN.routes.storeResepKetikan,
+        setelahTersimpan: function (res) {
+            tampilkanSukses(res.message);
+            reloadResepTable();
+        },
+        setelahGagal: tampilkanError
+    });
+    if (!ketik) return;
+
+    // Dokter yang terbiasa mengetik tidak perlu memindah sub-tab di setiap pasien.
+    var KUNCI = 'resep-subtab';
+    $('#pills-tab-resep [data-bs-toggle="pill"]').on('shown.bs.tab', function () {
+        try { localStorage.setItem(KUNCI, this.id); } catch (e) { /* localStorage tidak tersedia */ }
+    });
+    $('#pills-ketik-tab').on('show.bs.tab', ketik.buka);
+    var terakhir = null;
+    try { terakhir = localStorage.getItem(KUNCI); } catch (e) { /* localStorage tidak tersedia */ }
+    var tombol = terakhir && document.getElementById(terakhir);
+    if (tombol) bootstrap.Tab.getOrCreateInstance(tombol).show();
 }
 
 function loadFormLab(forceReload = false) {

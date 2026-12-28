@@ -72,6 +72,37 @@
         window.bootstrap.Tab.getOrCreateInstance(pill).show();
     }
 
+    function pesanSalinan(hasil, tanggal, tempat, tombol) {
+        var pesan = hasil.masuk.length > 0
+            ? 'Disalin dari kunjungan ' + tanggal + ': ' + hasil.masuk.length + ' obat masuk ke ' + tempat + '.'
+            : 'Tidak ada obat baru yang disalin dari kunjungan ' + tanggal + '.';
+        if (hasil.lewatStaging.length > 0) {
+            pesan += ' ' + hasil.lewatStaging.join(', ') + ' sudah ada di ' + tempat + ', dilewati.';
+        }
+        if (hasil.lewatTerbuka.length > 0) {
+            pesan += ' ' + hasil.lewatTerbuka.join(', ') + ' sudah ada di resep menunggu apotek, dilewati.';
+        }
+        if (hasil.masuk.length > 0) {
+            pesan += hasil.tanpaAturan.length > 0
+                ? ' Lengkapi aturan pakai untuk ' + hasil.tanpaAturan.join(', ') + ', lalu tekan ' + tombol + '.'
+                : ' Periksa jumlah dan aturan, lalu tekan ' + tombol + '.';
+        }
+        return pesan;
+    }
+
+    function tampilkanPesan($wadah, pesan) {
+        $('#resep-salin-hint').remove();
+        $('<div id="resep-salin-hint" class="resume-banner" role="status"></div>')
+            .text(pesan)
+            .prependTo($wadah);
+    }
+
+    function masukkanKeKetikan(ketik, daftarDipilih, tanggal) {
+        var hasil = saringSalinan(daftarDipilih, ketik.resepKetik.kodeBarang(), bacaKodeTerbuka());
+        tampilkanPesan($(ketik), pesanSalinan(hasil, tanggal, 'tulisan', 'Kirim resep'));
+        ketik.resepKetik.salin(hasil.masuk);
+    }
+
     function masukkanKeResep(daftarDipilih, tanggal) {
         var $form = $('#formResepObat');
 
@@ -102,34 +133,7 @@
             }
         }
 
-        var pesan;
-        if (hasil.masuk.length > 0) {
-            pesan = 'Disalin dari kunjungan ' + tanggal + ': ' + hasil.masuk.length + ' obat masuk ke daftar tunggu.';
-            if (hasil.lewatStaging.length > 0) {
-                pesan += ' ' + hasil.lewatStaging.join(', ') + ' sudah ada di daftar tunggu, dilewati.';
-            }
-            if (hasil.lewatTerbuka.length > 0) {
-                pesan += ' ' + hasil.lewatTerbuka.join(', ') + ' sudah ada di resep menunggu apotek, dilewati.';
-            }
-            if (hasil.tanpaAturan.length > 0) {
-                pesan += ' Lengkapi aturan pakai untuk ' + hasil.tanpaAturan.join(', ') + ', lalu tekan Simpan Semua Obat.';
-            } else {
-                pesan += ' Periksa jumlah dan aturan, lalu tekan Simpan Semua Obat.';
-            }
-        } else {
-            pesan = 'Tidak ada obat baru yang disalin dari kunjungan ' + tanggal + '.';
-            if (hasil.lewatStaging.length > 0) {
-                pesan += ' ' + hasil.lewatStaging.join(', ') + ' sudah ada di daftar tunggu, dilewati.';
-            }
-            if (hasil.lewatTerbuka.length > 0) {
-                pesan += ' ' + hasil.lewatTerbuka.join(', ') + ' sudah ada di resep menunggu apotek, dilewati.';
-            }
-        }
-
-        $('#resep-salin-hint').remove();
-        $('<div id="resep-salin-hint" class="resume-banner" role="status"></div>')
-            .text(pesan)
-            .prependTo($form);
+        tampilkanPesan($form, pesanSalinan(hasil, tanggal, 'daftar tunggu', 'Simpan Semua Obat'));
 
         if ($fokusAturanKosong && $fokusAturanKosong.length) {
             $fokusAturanKosong.trigger('focus');
@@ -169,8 +173,14 @@
         if (!daftarDipilih.length) return;
 
         bukaPanel(false);
+        var tanggal = $wadah.attr('data-tanggal') || '';
+        var ketik = document.getElementById('ralan-resep-ketik');
+        if (ketik && ketik.resepKetik && $('#pills-ketik-tab').hasClass('active')) {
+            masukkanKeKetikan(ketik, daftarDipilih, tanggal);
+            return;
+        }
         setelahUmumTampil(function () {
-            masukkanKeResep(daftarDipilih, $wadah.attr('data-tanggal') || '');
+            masukkanKeResep(daftarDipilih, tanggal);
         });
     });
 })(jQuery);

@@ -19,7 +19,7 @@
                 @endforeach
             </div>
         </fieldset>
-        <p class="salin-resep-ket">Obat masuk ke daftar tunggu Obat Umum. Jumlah dan aturan masih bisa diubah.</p>
+        <p class="salin-resep-ket">Obat masuk ke daftar tunggu Obat Umum, atau ke tulisan bila Ketik bebas sedang dibuka. Jumlah dan aturan masih bisa diubah.</p>
         <button type="button" class="btn btn-sm btn-resume-utama" data-salin-resep @disabled(!collect($resepTerakhir->obat_salin)->contains('bisa_disalin', true))>Salin</button>
     </div>
 </div>

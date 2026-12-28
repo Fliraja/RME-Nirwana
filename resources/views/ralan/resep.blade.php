@@ -15,6 +15,11 @@
                     <i class="fas fa-mortar-pestle me-1"></i> Obat Racikan
                 </button>
             </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link btn-sm" id="pills-ketik-tab" data-bs-toggle="pill" data-bs-target="#resep-ketik" type="button" role="tab" aria-controls="resep-ketik" aria-selected="false">
+                    <i class="fas fa-keyboard me-1" aria-hidden="true"></i> Ketik bebas
+                </button>
+            </li>
         </ul>
 
         <div class="tab-content" id="pills-tabContentResep">
@@ -91,6 +96,17 @@
                     @include('partials.racikan_form', [
                         'idAwal' => 'ralan', 'metodeRacik' => $masterMetode, 'aturanPakai' => $masterAturan->pluck('aturan'),
                     ])
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="resep-ketik" role="tabpanel" aria-labelledby="pills-ketik-tab">
+                <div class="ralan-card mb-3">
+                    <div class="ralan-card-head">
+                        <span><i class="fas fa-keyboard me-2 text-success" aria-hidden="true"></i>Resep ketik bebas</span>
+                    </div>
+                    <div class="ralan-card-body">
+                        @include('partials.resep_ketik', ['idAwal' => 'ralan', 'metodeRacik' => $masterMetode])
+                    </div>
                 </div>
             </div>
         </div>

@@ -88,6 +88,7 @@
             return {
                 kode: String(o.kode), nama: nama, namaKecil: nama.toLowerCase(), sat: String(o.sat), stok: Number(o.stok),
                 dosis: u.dosis, satuanDosis: u.satuan, sediaan: u.sediaan || 'padat',
+                kNama: kunci(nama),
                 kInti: kunci(u.inti),
                 kKata: kunci((nama.match(/^[a-z\-]+/i) || [''])[0]),
                 kAwal: kata.map(function (_, i) { return kunci(kata.slice(0, i + 1).join('')); })
@@ -181,6 +182,7 @@
             c.barang = barang;
             c.pilihan = [barang];
             c.alasan = '';
+            c.dariIngatan = true;
         }
         c.nama = u.nama;
         c.kunci = k;
@@ -296,7 +298,8 @@
         c = tentukan(rapikanAturan(depan), indeks, padanan);
         return {
             jenis: 'obat', teks: s, nama: c.nama, barang: c.barang, pilihan: c.pilihan, alasan: c.alasan,
-            aturan: rapikanAturan(aturan), jumlah: jumlah, kunci: c.kunci, dosisTulis: c.dosisTulis, bolehIngat: c.bolehIngat
+            aturan: rapikanAturan(aturan), jumlah: jumlah, kunci: c.kunci, dosisTulis: c.dosisTulis, bolehIngat: c.bolehIngat,
+            dariIngatan: !!c.dariIngatan
         };
     }
 
@@ -314,7 +317,7 @@
         c = c || tentukan(nama, indeks, padanan, padat);
         return {
             teks: s, nama: c.nama, barang: c.barang, pilihan: c.pilihan, alasan: c.alasan, dosis: dosis, mode: mode,
-            kunci: c.kunci, dosisTulis: c.dosisTulis, bolehIngat: c.bolehIngat
+            kunci: c.kunci, dosisTulis: c.dosisTulis, bolehIngat: c.bolehIngat, dariIngatan: !!c.dariIngatan
         };
     }
 
