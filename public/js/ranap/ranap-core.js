@@ -55,8 +55,8 @@ function initRemoteSelect(selector, opts) {
     return new TomSelect(el, {
         valueField: 'id',
         labelField: 'text',
-        searchField: 'text',
-        sortField: [{ field: 'urut', direction: 'asc' }, { field: '$score' }],
+        searchField: opts.obat ? CariObat.searchField : 'text',
+        sortField: opts.obat ? CariObat.sortField : [{ field: 'urut', direction: 'asc' }, { field: '$score' }],
         render: { option: renderOpsiBarang, no_results: TeksPilihan.tidakDitemukan(opts.daftar || 'daftar') },
         maxItems: opts.multiple ? (opts.maxItems || null) : 1,
         maxOptions: 50,
@@ -65,6 +65,7 @@ function initRemoteSelect(selector, opts) {
         plugins: opts.multiple ? ['remove_button'] : [],
         load: function(query, callback) {
             if (query.length < minLen) return callback();
+            if (opts.obat) return CariObat.muat(this, opts.url, query, callback);
             if (opts.segarkan) this.clearOptions(); // buang opsi pencarian lama supaya tidak ikut cocok dengan kata baru
             var params = new URLSearchParams({ search: query });
             if (opts.withNoRawat) params.append('no_rawat', currentNoRawat);
@@ -681,6 +682,7 @@ function initResepHandlers() {
 
     var tsObat = initRemoteSelect('#formResepObat .kd_obat_ajax', {
         url: ranapUrl('/ralan/search-obat'),
+        obat: true,
         daftar: 'daftar obat',
         placeholder: 'Ketik nama obat / kode...'
     });

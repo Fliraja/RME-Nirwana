@@ -109,7 +109,6 @@
                                             'noRawatAktif' => $detailPasien->no_rawat,
                                             'noRkmMedis' => $detailPasien->no_rkm_medis,
                                             'salinKeSoap' => true,
-                                            'salinKeResep' => !($terkunciRanap ?? false),
                                         ])
                                     @else
                                         <p class="text-center mt-3">Data riwayat tidak ditemukan.</p>
@@ -288,6 +287,8 @@
             searchRadiologi: "{{ route('ralan.search-radiologi') }}",
             storeResepObat: "{{ route('ralan.store-resep-obat') }}",
             storeResepRacikan: "{{ route('ralan.store-resep-racikan') }}",
+            katalogObat: "{{ route('ralan.katalog-obat') }}",
+            storeResepKetikan: "{{ route('ralan.store-resep-ketikan') }}",
             storeLab: "{{ route('ralan.store-lab') }}",
             storeRadiologi: "{{ route('ralan.store-radiologi') }}",
             soapSimpan: "{{ route('ralan.soap.simpan') }}",
@@ -297,6 +298,8 @@
         }
     };
 </script>
+<script src="{{ asset('js/resep/pembaca-resep.js') }}?v={{ filemtime(public_path('js/resep/pembaca-resep.js')) }}"></script>
+<script src="{{ asset('js/resep/resep-ketik.js') }}?v={{ filemtime(public_path('js/resep/resep-ketik.js')) }}"></script>
 <script src="{{ asset('js/ralan/ralan-core.js') }}?v={{ file_exists(public_path('js/ralan/ralan-core.js')) ? filemtime(public_path('js/ralan/ralan-core.js')) : time() }}"></script>
 <script src="{{ asset('js/ralan/salin-soap.js') }}?v={{ file_exists(public_path('js/ralan/salin-soap.js')) ? filemtime(public_path('js/ralan/salin-soap.js')) : time() }}"></script>
 <script src="{{ asset('js/ralan/salin-resep.js') }}?v={{ file_exists(public_path('js/ralan/salin-resep.js')) ? filemtime(public_path('js/ralan/salin-resep.js')) : time() }}"></script>

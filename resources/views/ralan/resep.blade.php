@@ -3,6 +3,7 @@
         @if($pesanKunci)
         @include('ralan.partials.kunci_ranap')
         @else
+        @includeWhen($resepTerakhir, 'ralan.partials.salin_resep')
         <ul class="nav nav-tabs nav-pills mb-3 bg-light p-2 rounded" id="pills-tab-resep" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active btn-sm" id="pills-umum-tab" data-bs-toggle="pill" data-bs-target="#resep-umum" type="button" role="tab">
@@ -12,6 +13,11 @@
             <li class="nav-item" role="presentation">
                 <button class="nav-link btn-sm" id="pills-racikan-tab" data-bs-toggle="pill" data-bs-target="#resep-racikan" type="button" role="tab">
                     <i class="fas fa-mortar-pestle me-1"></i> Obat Racikan
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link btn-sm" id="pills-ketik-tab" data-bs-toggle="pill" data-bs-target="#resep-ketik" type="button" role="tab" aria-controls="resep-ketik" aria-selected="false">
+                    <i class="fas fa-keyboard me-1" aria-hidden="true"></i> Ketik bebas
                 </button>
             </li>
         </ul>
@@ -90,6 +96,17 @@
                     @include('partials.racikan_form', [
                         'idAwal' => 'ralan', 'metodeRacik' => $masterMetode, 'aturanPakai' => $masterAturan->pluck('aturan'),
                     ])
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="resep-ketik" role="tabpanel" aria-labelledby="pills-ketik-tab">
+                <div class="ralan-card mb-3">
+                    <div class="ralan-card-head">
+                        <span><i class="fas fa-keyboard me-2 text-success" aria-hidden="true"></i>Resep ketik bebas</span>
+                    </div>
+                    <div class="ralan-card-body">
+                        @include('partials.resep_ketik', ['idAwal' => 'ralan', 'metodeRacik' => $masterMetode])
+                    </div>
                 </div>
             </div>
         </div>

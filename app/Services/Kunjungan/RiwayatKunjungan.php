@@ -31,6 +31,35 @@ class RiwayatKunjungan
         return $this->susun($this->dasar($noRkmMedis)->limit($jumlah)->get());
     }
 
+    /**
+     * Kunjungan sebelumnya ke dokter dan poli yang sama, terbaru yang punya obat non-racikan,
+     * untuk panel "Salin resep terakhir".
+     * Hanya memuat obat; dicari di 10 kunjungan terakhir supaya pasien lama tidak memberatkan tab Resep.
+     */
+    public function resepTerakhir(RegPeriksa $kunjungan): ?object
+    {
+        $reg = $this->dasar($kunjungan->no_rkm_medis)
+            ->where('no_rawat', '!=', $kunjungan->no_rawat)
+            ->where('status_lanjut', '!=', 'Ranap')
+            ->where('kd_dokter', $kunjungan->kd_dokter)
+            ->where('kd_poli', $kunjungan->kd_poli)
+            ->limit(10)
+            ->get();
+        if ($reg->isEmpty()) {
+            return null;
+        }
+        $obat = $this->obatDanSalin($reg->pluck('no_rawat')->all())['obat_salin'];
+        $r = $reg->first(fn ($r) => $obat->get($r->no_rawat, collect())->isNotEmpty());
+
+        return $r ? (object) [
+            'no_rawat'   => $r->no_rawat,
+            'tanggal'    => $r->tgl_registrasi,
+            'unit'       => trim($r->poliklinik->nm_poli ?? 'Poli'),
+            'dokter'     => $r->dokter->nm_dokter ?? null,
+            'obat_salin' => $obat->get($r->no_rawat)->all(),
+        ] : null;
+    }
+
     private function dasar(string $noRkmMedis)
     {
         return RegPeriksa::with(['poliklinik', 'dokter'])

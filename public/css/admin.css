@@ -1510,11 +1510,8 @@ a:hover {
 .riwayat-kartu { border: 1px solid #e5e7eb; border-radius: var(--radius); background: #fff; margin-bottom: 0.75rem; }
 .riwayat-kepala { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; padding: 0.6rem 1rem; border-bottom: 1px solid #eef0f2; }
 .riwayat-aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin-left: auto; }
-.riwayat-salin-buka:focus-visible, .riwayat-salin-resep-buka:focus-visible, .riwayat-tautan:focus-visible { outline: 2px solid #0d7a4a; outline-offset: 2px; }
+.riwayat-salin-buka:focus-visible, .riwayat-tautan:focus-visible { outline: 2px solid #0d7a4a; outline-offset: 2px; }
 .riwayat-salin-panel { min-width: 16rem; max-width: calc(100vw - 2rem); padding: 0.75rem; font-size: 0.85rem; }
-.riwayat-salin-resep-panel { min-width: 19rem; max-width: min(26rem, calc(100vw - 2rem)); }
-.riwayat-salin-daftar { max-height: 15rem; overflow-y: auto; padding: 0.15rem 0.35rem 0.15rem 0.15rem; }
-.riwayat-salin-daftar .form-check-label { overflow-wrap: anywhere; }
 .riwayat-salin-grup { border: 0; margin: 0 0 0.5rem; padding: 0; }
 .riwayat-salin-judul { float: none; width: auto; font-size: 0.8rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem; padding: 0; }
 .riwayat-salin-panel .form-check { display: flex; align-items: flex-start; gap: 0.5rem; padding-left: 0; margin-bottom: 0.4rem; }
@@ -1553,8 +1550,27 @@ a:hover {
 }
 @media (pointer: coarse) {
     .riwayat-lengkap summary { display: inline-flex; align-items: center; min-height: 44px; }
-    .riwayat-kaki .btn, .riwayat .page-link, .riwayat-salin-buka, .riwayat-salin-resep-buka, .riwayat-atas .btn, .riwayat-salin-panel .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .riwayat-kaki .btn, .riwayat .page-link, .riwayat-salin-buka, .riwayat-atas .btn, .riwayat-salin-panel .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
     .riwayat-salin-panel .form-check { min-height: 44px; }
+}
+
+/* Salin resep terakhir di tab Resep ralan */
+.salin-resep { margin-bottom: 0.75rem; }
+.salin-resep-buka { display: block; margin-left: auto; }
+.salin-resep-panel { margin-top: 0.5rem; padding: 0.75rem 1rem; border: 1px solid #e5e7eb; border-radius: var(--radius); background: #f8fafc; }
+.salin-resep-grup { min-width: 0; margin: 0; padding: 0; border: 0; }
+.salin-resep-judul { float: none; width: auto; margin: 0 0 0.35rem; padding: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.salin-resep-tanggal { font-size: 0.9rem; font-weight: 600; color: #334155; margin-right: 0.5rem; }
+.salin-resep-meta { font-size: 0.8rem; color: #475569; }
+.salin-resep-daftar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); gap: 0.25rem 1.25rem; font-size: 0.85rem; }
+.salin-resep-daftar .form-check { display: flex; align-items: flex-start; gap: 0.5rem; margin: 0; padding-left: 0; }
+.salin-resep-daftar .form-check-input { float: none; flex-shrink: 0; margin: 0.2rem 0 0; }
+.salin-resep-daftar .form-check-input:checked { background-color: #0d7a4a; border-color: #0d7a4a; }
+.salin-resep-daftar .form-check-label { overflow-wrap: anywhere; }
+.salin-resep-ket { margin: 0.5rem 0; font-size: 0.8rem; color: #475569; }
+.salin-resep-buka:focus-visible, .salin-resep-daftar .form-check-input:focus-visible { outline: 2px solid #0d7a4a; outline-offset: 2px; box-shadow: none; }
+@media (pointer: coarse) {
+    .salin-resep .btn, .salin-resep-daftar .form-check { min-height: 44px; }
 }
 
 /* Tombol pilihan berjajar (design.md bagian 12 dan 13): IGD asesmen dan formulir KFR ralan. */
@@ -1651,6 +1667,65 @@ a:hover {
 }
 @media (max-width: 767.98px) {
     .racikan-aksi .btn { flex: 1; }
+}
+
+/* Kotak resep ketik bebas (design.md bagian 15, partials/resep_ketik.blade.php, public/js/resep/resep-ketik.js). */
+.ketik { container-type: inline-size; }
+.ketik-teks { border-color: #7c8aa0; line-height: 1.7; min-height: 8.5rem; }
+.ketik-teks::placeholder, .ketik .form-control::placeholder { color: #64748b; opacity: 1; }
+.ketik-judul { font-size: 0.9rem; font-weight: 600; color: #334155; margin: 1.1rem 0 0.5rem; }
+.ketik-katalog { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 0.85rem; color: #475569; }
+.ketik-katalog[hidden] { display: none; }
+.ketik-kosong { margin: 0; padding: 0.6rem 0; font-size: 0.85rem; color: #64748b; }
+.ketik-daftar, .ketik-bahan { list-style: none; margin: 0; padding: 0; }
+.ketik-daftar { border-top: 1px solid #e2e8f0; font-size: 0.875rem; color: #334155; }
+.ketik-butir { border-bottom: 1px solid #e2e8f0; padding: 10px 0; }
+.ketik-cek { background: #fffbeb; margin: 0 -1rem; padding: 10px 1rem; }
+.ketik-baris { display: grid; grid-template-columns: minmax(0, 1fr) 130px minmax(0, 220px) auto; gap: 10px; align-items: start; }
+.ketik-bahan { margin-top: 8px; border-top: 1px dashed #cbd5e1; }
+.ketik-baris-bahan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px); gap: 10px; align-items: start; padding: 8px 0; }
+.ketik-baris-bahan + .ketik-baris-bahan { border-top: 1px solid #f1f5f9; }
+.ketik-nama { font-weight: 600; color: #1e293b; overflow-wrap: anywhere; }
+.ketik-tulis { font-size: 0.8rem; color: #64748b; overflow-wrap: anywhere; }
+.ketik-cek .ketik-tulis { color: #475569; }
+.ketik-butir > .ketik-tulis { margin-right: 10px; }
+.ketik-masalah { font-size: 0.82rem; font-weight: 600; color: #92400e; margin: 2px 0; }
+.ketik-hitung { font-weight: 600; color: #1e293b; margin-top: 4px; }
+.ketik-opsi { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.ketik-opsi:empty { display: none; }
+.ketik-cari { max-width: 340px; }
+.ketik-angka { display: flex; align-items: center; gap: 6px; }
+.ketik-angka > .form-control { width: 72px; flex: none; }
+.ketik-angka .racikan-mode { flex: 1; min-width: 88px; max-width: 150px; }
+.ketik .form-control.is-invalid { border-color: #be123c; background-image: none; padding-right: 0.5rem; }
+.ketik-garis { background: #fff; color: #334155; border: 1px solid #cbd5e1; min-height: 36px; text-align: left; white-space: normal; }
+.ketik-garis small { color: #64748b; margin-left: 5px; }
+.ketik-garis:hover { background: #fff; border-color: #0d7a4a; color: #0d7a4a; }
+.ketik-garis:disabled { background: #f8fafc; border-color: #e2e8f0; color: #64748b; opacity: 1; }
+.ketik-garis[aria-pressed="true"] { background: #f0fdf4; border-color: #15a362; color: #166534; font-weight: 600; }
+.ketik-tautan { color: #0d7a4a; padding: 2px 0; font-size: 0.8rem; }
+.ketik-tautan:hover { color: #0a5f3a; text-decoration: underline; }
+.ketik-lewati { color: #be123c; min-height: 36px; margin-top: 1.1rem; }
+.ketik-lewati:hover { background: #fff1f2; color: #be123c; }
+.ketik-yakin { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 0.85rem; }
+.ketik-yakin .form-check-input { margin: 0; width: 18px; height: 18px; flex: none; }
+.ketik-yakin .form-check-input:checked { background-color: #0d7a4a; border-color: #0d7a4a; }
+.ketik-bilah { position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 12px; background: #fff; border-top: 1px solid #e2e8f0; margin: 0 -1rem -1rem; padding: 0.7rem 1rem; border-radius: 0 0 0.5rem 0.5rem; }
+.ketik-ringkas { margin: 0; font-size: 0.85rem; color: #334155; }
+.ketik :focus-visible { outline: 2px solid #0d7a4a; outline-offset: 2px; box-shadow: none; }
+@container (max-width: 700px) {
+    .ketik-baris { grid-template-columns: 130px minmax(0, 1fr) auto; }
+    .ketik-baris > .ketik-barang { grid-column: 1 / -1; }
+}
+@container (max-width: 480px) {
+    .ketik-baris { grid-template-columns: 116px minmax(0, 1fr); }
+    .ketik-baris > .ketik-lewati { grid-column: 1 / -1; justify-self: start; margin-top: 0; padding-left: 0; }
+    .ketik-baris-bahan { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767.98px), (pointer: coarse) {
+    .ketik .btn, .ketik .form-control, .ketik-yakin, .ketik .racikan-mode span { min-height: 44px; }
+    .ketik .form-control { font-size: 16px; }
+    .ketik-bilah .btn { flex: 1; }
 }
 
 /* Tautan kembali di atas halaman pasien, pola sama dengan .igd-kembali (design.md bagian 5). */

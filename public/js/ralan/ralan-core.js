@@ -57,8 +57,8 @@ function initRemoteSelect(selector, opts) {
     return new TomSelect(el, {
         valueField: 'id',
         labelField: 'text',
-        searchField: 'text',
-        sortField: [{ field: 'urut', direction: 'asc' }, { field: '$score' }],
+        searchField: opts.obat ? CariObat.searchField : 'text',
+        sortField: opts.obat ? CariObat.sortField : [{ field: 'urut', direction: 'asc' }, { field: '$score' }],
         render: { option: renderOpsiBarang, no_results: TeksPilihan.tidakDitemukan(opts.daftar || 'daftar') },
         maxItems: opts.multiple ? null : 1,
         maxOptions: 50,
@@ -67,6 +67,7 @@ function initRemoteSelect(selector, opts) {
         plugins: opts.multiple ? ['remove_button'] : [],
         load: function(query, callback) {
             if (query.length < minLen) return callback();
+            if (opts.obat) return CariObat.muat(this, opts.url, query, callback);
             if (opts.segarkan) this.clearOptions(); // buang opsi pencarian lama supaya tidak ikut cocok dengan kata baru
             var params = new URLSearchParams({ search: query });
             if (opts.withNoRawat) params.append('no_rawat', currentNoRawat);
@@ -199,36 +200,6 @@ function loadVital(forceReload = false) {
     });
 }
 
-var penungguResep = [];
-
-function selesaikanPenungguResep(berhasil) {
-    if (loadingTabs.resep || pendingTabs.resep) return;
-    var antrean = penungguResep.splice(0);
-    for (var i = 0; i < antrean.length; i++) {
-        if (berhasil && $('#formResepObat').length > 0) {
-            antrean[i].resolve();
-        } else {
-            antrean[i].reject();
-        }
-    }
-}
-
-function pastikanResep() {
-    var d = $.Deferred();
-    if (currentNoRawat === "") {
-        return d.reject().promise();
-    }
-    if ($('#formResepObat').length > 0 && !loadingTabs.resep && !pendingTabs.resep) {
-        return d.resolve().promise();
-    }
-    if (loadedTabs.resep && !loadingTabs.resep && !pendingTabs.resep && $('#formResepObat').length === 0) {
-        return d.reject().promise();
-    }
-    penungguResep.push(d);
-    loadResep();
-    return d.promise();
-}
-
 function loadResep(forceReload = false) {
     if (currentNoRawat === "") return;
     if (loadedTabs.resep && !forceReload) return;
@@ -239,7 +210,6 @@ function loadResep(forceReload = false) {
     }
 
     loadingTabs.resep = true;
-    var berhasil = false;
     var url = ralanUrl('/ralan/get-resep-pasien/' + currentSafeNoRawat);
     $.ajax({
         url: url,
@@ -248,7 +218,6 @@ function loadResep(forceReload = false) {
             $('#content-resep').html(data);
             loadedTabs.resep = true;
             loadingTabs.resep = false;
-            berhasil = true;
             setTimeout(function() {
                 initSelect2();
                 window.Racikan && Racikan.pasang(document.getElementById('ralan-form-racikan'), {
@@ -260,6 +229,7 @@ function loadResep(forceReload = false) {
                         reloadResepTable();
                     }
                 });
+                pasangResepKetik();
             }, 100);
         },
         error: function(xhr) {
@@ -269,9 +239,33 @@ function loadResep(forceReload = false) {
         },
         complete: function() {
             jalankanReloadTertunda('resep', loadResep);
-            selesaikanPenungguResep(berhasil);
         }
     });
+}
+
+function pasangResepKetik() {
+    var ketik = ResepKetik.pasang(document.getElementById('ralan-resep-ketik'), {
+        noRawat: currentNoRawat,
+        urlKatalog: window.RALAN.routes.katalogObat,
+        urlSimpan: window.RALAN.routes.storeResepKetikan,
+        setelahTersimpan: function (res) {
+            tampilkanSukses(res.message);
+            reloadResepTable();
+        },
+        setelahGagal: tampilkanError
+    });
+    if (!ketik) return;
+
+    // Dokter yang terbiasa mengetik tidak perlu memindah sub-tab di setiap pasien.
+    var KUNCI = 'resep-subtab';
+    $('#pills-tab-resep [data-bs-toggle="pill"]').on('shown.bs.tab', function () {
+        try { localStorage.setItem(KUNCI, this.id); } catch (e) { /* localStorage tidak tersedia */ }
+    });
+    $('#pills-ketik-tab').on('show.bs.tab', ketik.buka);
+    var terakhir = null;
+    try { terakhir = localStorage.getItem(KUNCI); } catch (e) { /* localStorage tidak tersedia */ }
+    var tombol = terakhir && document.getElementById(terakhir);
+    if (tombol) bootstrap.Tab.getOrCreateInstance(tombol).show();
 }
 
 function loadFormLab(forceReload = false) {
@@ -499,6 +493,7 @@ function tambahBarisStagingObat(item) {
 function initSelect2() {
     initRemoteSelect('.kd_obat_ajax', {
         url: window.RALAN.routes.searchObat,
+        obat: true,
         multiple: false,
         minLen: 3,
         daftar: 'daftar obat',

@@ -8,11 +8,14 @@ use App\Services\Obat\StokObatService;
 use App\Models\ResepDokter;
 use App\Exceptions\ResepTerkunci;
 use App\Services\Kunjungan\RawatInap;
+use App\Services\Kunjungan\RiwayatKunjungan;
+use App\Services\Resep\PadananObat;
 use App\Services\Resep\ResepService;
 use Illuminate\Http\Request;
 use App\Models\MasterAturanPakai;
 use App\Support\NomorUrut;
 use App\Http\Requests\StoreRacikanRequest;
+use App\Http\Requests\StoreResepKetikanRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -31,7 +34,7 @@ class ResepController extends Controller
         ];
     }
 
-    public function getResepPasien($no_rawat)
+    public function getResepPasien(RiwayatKunjungan $riwayat, $no_rawat)
     {
         $no_rawat = str_replace('-', '/', $no_rawat);
 
@@ -42,7 +45,10 @@ class ResepController extends Controller
         $masterMetode = DB::table('metode_racik')->get();
         $pasien = RegPeriksa::where('no_rawat', $no_rawat)->first();
 
-        return view('ralan.resep', compact('daftarResep', 'pasien', 'masterAturan', 'masterMetode') + ['pesanKunci' => $this->rawatInap->pesanKunci($no_rawat)]);
+        $pesanKunci = $this->rawatInap->pesanKunci($no_rawat);
+        $resepTerakhir = $pasien && !$pesanKunci ? $riwayat->resepTerakhir($pasien) : null;
+
+        return view('ralan.resep', compact('daftarResep', 'pasien', 'masterAturan', 'masterMetode', 'pesanKunci', 'resepTerakhir'));
     }
 
     public function getResepTable($no_rawat)
@@ -88,6 +94,22 @@ class ResepController extends Controller
         });
     }
 
+    public function storeResepKetikan(StoreResepKetikanRequest $request)
+    {
+        return $this->jalankan(function () use ($request) {
+            $obat = $request->obat();
+            $racikan = $request->racikan();
+            $hasil = $this->resep->simpanKetikan($request->no_rawat, $obat, $racikan, $request->padanan(), Auth::user()->decrypted_id);
+            $isi = array_filter([$obat ? count($obat) . ' obat' : '', $racikan ? count($racikan) . ' racikan' : '']);
+
+            return [
+                'status'   => 'success-ketikan',
+                'message'  => implode(' dan ', $isi) . ' berhasil disimpan ke resep',
+                'no_resep' => $hasil['no_resep'],
+            ];
+        });
+    }
+
     public function deleteResepObat($no_resep, $kode_brng)
     {
         return $this->jalankan(function () use ($no_resep, $kode_brng) {
@@ -114,6 +136,14 @@ class ResepController extends Controller
         } catch (ResepTerkunci $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 409);
         }
+    }
+
+    /** Diambil sekali saat kotak ketik bebas dibuka; stok berubah terus, jadi tidak boleh tersimpan di browser. */
+    public function katalogObat(StokObatService $stok, PadananObat $padanan)
+    {
+        return response()
+            ->json(['obat' => $stok->katalog(), 'padanan' => $padanan->milik(Auth::user()->decrypted_id)])
+            ->header('Cache-Control', 'no-store');
     }
 
     public function getObat(Request $request)

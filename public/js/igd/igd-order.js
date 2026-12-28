@@ -157,13 +157,12 @@
             return null;
         }
         return new TomSelect(el, {
-            valueField: 'id', labelField: 'text', searchField: 'text', maxItems: 1, maxOptions: 50, loadThrottle: 300,
-            sortField: [{ field: 'urut', direction: 'asc' }, { field: '$score' }],
+            valueField: 'id', labelField: 'text', searchField: CariObat.searchField, maxItems: 1, maxOptions: 50, loadThrottle: 300,
+            sortField: CariObat.sortField,
             render: { option: renderOpsiBarang, no_results: TeksPilihan.tidakDitemukan('daftar obat') },
             shouldLoad: function (q) { return q.length >= 3; },
             load: function (q, cb) {
-                fetch(cfg.routes.cariObat + '?' + new URLSearchParams({ search: q }).toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
-                    .then(function (r) { return r.json(); }).then(cb).catch(function () { cb(); });
+                CariObat.muat(this, cfg.routes.cariObat, q, cb);
             },
             onItemAdd: function (nilai) { onPilih && onPilih(this.options[nilai] || { id: nilai, text: nilai }); },
             onItemRemove: function () { onKosong && onKosong(); }

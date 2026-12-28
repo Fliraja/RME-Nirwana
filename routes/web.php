@@ -104,6 +104,8 @@ Route::middleware(['multi.auth'])->group(function () {
     Route::delete('/ralan/delete-resep-obat/{no_resep}/{kode_brng}', [ResepController::class, 'deleteResepObat'])->middleware('kunci.ranap')->name('ralan.delete-resep-obat');
     Route::get('/ralan/search-obat', [ResepController::class, 'getObat'])->name('ralan.search-obat');
     Route::post('/ralan/store-resep-racikan', [ResepController::class, 'storeResepRacikan'])->middleware('kunci.ranap')->name('ralan.store-resep-racikan');
+    Route::get('/ralan/katalog-obat', [ResepController::class, 'katalogObat'])->name('ralan.katalog-obat');
+    Route::post('/ralan/store-resep-ketikan', [ResepController::class, 'storeResepKetikan'])->middleware('kunci.ranap')->name('ralan.store-resep-ketikan');
     Route::delete('/ralan/delete-resep-racikan/{no_resep}/{no_racik}', [ResepController::class, 'deleteResepRacikan'])->middleware('kunci.ranap')->name('ralan.delete-resep-racikan');
 
     //Laboratorium
