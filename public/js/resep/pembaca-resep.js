@@ -33,6 +33,9 @@
         ['Sirup', /\b(sirup|syr\w*)\b/i, 'botol']
     ];
     var EKOR_RACIKAN = /^(m\.?\s?f\b|d\.?\s?t\.?\s?d\b|buat\b|kaps|caps|puyer|pulv|bungkus|bks|salep|salf|ungt?\b|cream|krim|sirup|syr|\d|\()/i;
+    // "tiap 6 jam 10" tetap berjumlah 10, lihat TIAP_JAM.
+    var BUKAN_JUMLAH = /(?:\b(?:sehari|kali|x|tiap|setiap|selama|pukul|pkl|tgl|tanggal|iter|usia|umur|jam)\.?|[<>=])$/i;
+    var TIAP_JAM = /\b(?:tiap|setiap|selang|per)\s*\d+(?:\s*-\s*\d+)?\s*jam$/i;
     var AWAL_RACIKAN = /^\((?=[^)]*[a-z]{3})/i;
 
     // Harus sama dengan App\Support\NamaObat::kunci; hanya huruf kembar yang dirapatkan, bukan angka.
@@ -231,8 +234,10 @@
         var m = s.match(/[,\s]*\(\s*(\d+)\s*(?:tab|caps?|kaps?|btl)?\s*\)?\s*$/i) || s.match(/[,\s]+(?:no\.?|jml|jumlah|#)\s*(\d+)\s*$/i);
         if (!m) {
             m = s.match(/[,\s]+(\d+)\s*(tab|tablet|caps?|kaps\w*|bks|bungkus|btl|botol|pcs)?\s*$/i);
-            // "2x sehari 1", "3x1 1 tab", dan "tiap 8" adalah takaran, bukan jumlah.
-            if (m && (/\b(sehari|kali|x|tiap|setiap|selama)$/i.test(s.slice(0, m.index).trim()) || (+m[1] <= 3 && /^(tab|cap|kap)/i.test(m[2] || '')))) m = null;
+            // "2x sehari 1", "3x1 1 tab", "jam 21", dan "demam 38" adalah takaran atau keterangan, bukan jumlah.
+            var sebelum = m ? s.slice(0, m.index).trim() : '';
+            if (m && ((BUKAN_JUMLAH.test(sebelum) && !TIAP_JAM.test(sebelum)) || (/\b(demam|panas|suhu)$/i.test(sebelum) && +m[1] >= 36 && +m[1] <= 42)
+                || (+m[1] <= 3 && /^(tab|cap|kap)/i.test(m[2] || '')))) m = null;
         }
         return m ? { jumlah: +m[1], sisa: s.slice(0, m.index).trim() } : { jumlah: null, sisa: s.trim() };
     }
