@@ -154,12 +154,12 @@
         }
     });
 
-    $(document).on('change', '.salin-resep-kunjungan input[name="obat_salin"]', function () {
-        perbaruiTombolSalin($(this).closest('.salin-resep-kunjungan'));
+    $(document).on('change', '.salin-resep input[name="obat_salin"]', function () {
+        perbaruiTombolSalin($(this).closest('.salin-resep'));
     });
 
     $(document).on('click', '[data-salin-resep]', function () {
-        var $wadah = $(this).closest('.salin-resep-kunjungan');
+        var $wadah = $(this).closest('.salin-resep');
         var kodeDipilih = $wadah.find('input[name="obat_salin"]:checked:not(:disabled)')
             .map(function () { return this.value; })
             .get();

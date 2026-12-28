@@ -3,7 +3,7 @@
         @if($pesanKunci)
         @include('ralan.partials.kunci_ranap')
         @else
-        @includeWhen($resepLama->isNotEmpty(), 'ralan.partials.salin_resep')
+        @includeWhen($resepTerakhir, 'ralan.partials.salin_resep')
         <ul class="nav nav-tabs nav-pills mb-3 bg-light p-2 rounded" id="pills-tab-resep" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active btn-sm" id="pills-umum-tab" data-bs-toggle="pill" data-bs-target="#resep-umum" type="button" role="tab">
