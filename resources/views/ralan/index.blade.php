@@ -109,7 +109,6 @@
                                             'noRawatAktif' => $detailPasien->no_rawat,
                                             'noRkmMedis' => $detailPasien->no_rkm_medis,
                                             'salinKeSoap' => true,
-                                            'salinKeResep' => !($terkunciRanap ?? false),
                                         ])
                                     @else
                                         <p class="text-center mt-3">Data riwayat tidak ditemukan.</p>

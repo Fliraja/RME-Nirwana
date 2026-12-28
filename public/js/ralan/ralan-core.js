@@ -200,36 +200,6 @@ function loadVital(forceReload = false) {
     });
 }
 
-var penungguResep = [];
-
-function selesaikanPenungguResep(berhasil) {
-    if (loadingTabs.resep || pendingTabs.resep) return;
-    var antrean = penungguResep.splice(0);
-    for (var i = 0; i < antrean.length; i++) {
-        if (berhasil && $('#formResepObat').length > 0) {
-            antrean[i].resolve();
-        } else {
-            antrean[i].reject();
-        }
-    }
-}
-
-function pastikanResep() {
-    var d = $.Deferred();
-    if (currentNoRawat === "") {
-        return d.reject().promise();
-    }
-    if ($('#formResepObat').length > 0 && !loadingTabs.resep && !pendingTabs.resep) {
-        return d.resolve().promise();
-    }
-    if (loadedTabs.resep && !loadingTabs.resep && !pendingTabs.resep && $('#formResepObat').length === 0) {
-        return d.reject().promise();
-    }
-    penungguResep.push(d);
-    loadResep();
-    return d.promise();
-}
-
 function loadResep(forceReload = false) {
     if (currentNoRawat === "") return;
     if (loadedTabs.resep && !forceReload) return;
@@ -240,7 +210,6 @@ function loadResep(forceReload = false) {
     }
 
     loadingTabs.resep = true;
-    var berhasil = false;
     var url = ralanUrl('/ralan/get-resep-pasien/' + currentSafeNoRawat);
     $.ajax({
         url: url,
@@ -249,7 +218,6 @@ function loadResep(forceReload = false) {
             $('#content-resep').html(data);
             loadedTabs.resep = true;
             loadingTabs.resep = false;
-            berhasil = true;
             setTimeout(function() {
                 initSelect2();
                 window.Racikan && Racikan.pasang(document.getElementById('ralan-form-racikan'), {
@@ -270,7 +238,6 @@ function loadResep(forceReload = false) {
         },
         complete: function() {
             jalankanReloadTertunda('resep', loadResep);
-            selesaikanPenungguResep(berhasil);
         }
     });
 }

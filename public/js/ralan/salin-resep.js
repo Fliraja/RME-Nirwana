@@ -1,18 +1,6 @@
 (function ($) {
     'use strict';
 
-    function pilihanAwal(daftarObat) {
-        if (!Array.isArray(daftarObat)) return [];
-        var kode = [];
-        for (var i = 0; i < daftarObat.length; i++) {
-            var item = daftarObat[i];
-            if (item && item.bisa_disalin && item.kode_brng) {
-                kode.push(String(item.kode_brng));
-            }
-        }
-        return kode;
-    }
-
     function saringSalinan(daftarDipilih, kodeDiStaging, kodeDiResepTerbuka) {
         var setStaging = {};
         var setTerbuka = {};
@@ -73,14 +61,19 @@
         }
     }
 
+    // Fokus baru bisa masuk ke form setelah sub-tab Umum selesai tampil.
+    function setelahUmumTampil(jalan) {
+        var pill = document.getElementById('pills-umum-tab');
+        if (pill.classList.contains('active')) {
+            jalan();
+            return;
+        }
+        $(pill).one('shown.bs.tab', jalan);
+        window.bootstrap.Tab.getOrCreateInstance(pill).show();
+    }
+
     function masukkanKeResep(daftarDipilih, tanggal) {
         var $form = $('#formResepObat');
-        if (!$form.length) return;
-
-        var pillUmum = document.getElementById('pills-umum-tab');
-        if (pillUmum && window.bootstrap && window.bootstrap.Tab) {
-            window.bootstrap.Tab.getOrCreateInstance(pillUmum).show();
-        }
 
         var kodeDiStaging = $('#staging-obat tr[data-kode]')
             .map(function () { return $(this).attr('data-kode'); })
@@ -145,68 +138,39 @@
         }
     }
 
-    $(document).on('show.bs.dropdown', '.riwayat-salin-resep-buka', function () {
-        var $wadah = $(this).closest('.riwayat-salin-resep');
-        $wadah.find('input[name="obat_salin"]').each(function () {
-            this.checked = !this.disabled;
-        });
-        perbaruiTombolSalin($wadah);
+    function bukaPanel(buka) {
+        $('#salin-resep-panel').prop('hidden', !buka);
+        $('[data-buka-salin-resep]').attr('aria-expanded', String(buka));
+    }
+
+    $(document).on('click', '[data-buka-salin-resep]', function () {
+        bukaPanel($('#salin-resep-panel').prop('hidden'));
     });
 
-    $(document).on('change', '.riwayat-salin-resep input[name="obat_salin"]', function () {
-        perbaruiTombolSalin($(this).closest('.riwayat-salin-resep'));
+    $(document).on('keydown', '.salin-resep', function (e) {
+        if (e.key === 'Escape' && !$('#salin-resep-panel').prop('hidden')) {
+            bukaPanel(false);
+            $('[data-buka-salin-resep]').trigger('focus');
+        }
+    });
+
+    $(document).on('change', '.salin-resep-kunjungan input[name="obat_salin"]', function () {
+        perbaruiTombolSalin($(this).closest('.salin-resep-kunjungan'));
     });
 
     $(document).on('click', '[data-salin-resep]', function () {
-        var $wadah = $(this).closest('.riwayat-salin-resep');
+        var $wadah = $(this).closest('.salin-resep-kunjungan');
         var kodeDipilih = $wadah.find('input[name="obat_salin"]:checked:not(:disabled)')
             .map(function () { return this.value; })
             .get();
-
-        if (!kodeDipilih.length) return;
-
-        var semuaObat;
-        try {
-            semuaObat = JSON.parse($wadah.attr('data-resep') || '[]');
-        } catch (e) {
-            if (typeof tampilkanError === 'function') {
-                tampilkanError('Data resep kunjungan tidak bisa dibaca.');
-            }
-            return;
-        }
-
-        var daftarDipilih = [];
-        for (var i = 0; i < semuaObat.length; i++) {
-            var item = semuaObat[i];
-            if (item && kodeDipilih.indexOf(String(item.kode_brng)) !== -1) {
-                daftarDipilih.push(item);
-            }
-        }
+        var daftarDipilih = JSON.parse($wadah.attr('data-resep') || '[]').filter(function (item) {
+            return kodeDipilih.indexOf(String(item.kode_brng)) !== -1;
+        });
         if (!daftarDipilih.length) return;
 
-        var tanggal = $wadah.attr('data-tanggal') || '';
-        var pembuka = $wadah.find('.riwayat-salin-resep-buka')[0];
-        if (pembuka && window.bootstrap && window.bootstrap.Dropdown) {
-            window.bootstrap.Dropdown.getOrCreateInstance(pembuka).hide();
-        }
-
-        $('a[href="#resep"]').tab('show');
-
-        if (typeof pastikanResep === 'function') {
-            pastikanResep()
-                .then(function () {
-                    masukkanKeResep(daftarDipilih, tanggal);
-                })
-                .fail(function () {
-                    if (typeof tampilkanError === 'function') {
-                        tampilkanError('Form Resep gagal dimuat. Obat belum disalin.');
-                    }
-                });
-        }
+        bukaPanel(false);
+        setelahUmumTampil(function () {
+            masukkanKeResep(daftarDipilih, $wadah.attr('data-tanggal') || '');
+        });
     });
-
-    window.SalinResep = {
-        pilihanAwal: pilihanAwal,
-        saringSalinan: saringSalinan
-    };
 })(jQuery);

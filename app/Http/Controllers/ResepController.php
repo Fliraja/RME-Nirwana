@@ -8,6 +8,7 @@ use App\Services\Obat\StokObatService;
 use App\Models\ResepDokter;
 use App\Exceptions\ResepTerkunci;
 use App\Services\Kunjungan\RawatInap;
+use App\Services\Kunjungan\RiwayatKunjungan;
 use App\Services\Resep\ResepService;
 use Illuminate\Http\Request;
 use App\Models\MasterAturanPakai;
@@ -31,7 +32,7 @@ class ResepController extends Controller
         ];
     }
 
-    public function getResepPasien($no_rawat)
+    public function getResepPasien(RiwayatKunjungan $riwayat, $no_rawat)
     {
         $no_rawat = str_replace('-', '/', $no_rawat);
 
@@ -42,7 +43,10 @@ class ResepController extends Controller
         $masterMetode = DB::table('metode_racik')->get();
         $pasien = RegPeriksa::where('no_rawat', $no_rawat)->first();
 
-        return view('ralan.resep', compact('daftarResep', 'pasien', 'masterAturan', 'masterMetode') + ['pesanKunci' => $this->rawatInap->pesanKunci($no_rawat)]);
+        $pesanKunci = $this->rawatInap->pesanKunci($no_rawat);
+        $resepLama = $pasien && !$pesanKunci ? $riwayat->resepLama($pasien->no_rkm_medis, $no_rawat) : collect();
+
+        return view('ralan.resep', compact('daftarResep', 'pasien', 'masterAturan', 'masterMetode', 'pesanKunci', 'resepLama'));
     }
 
     public function getResepTable($no_rawat)
