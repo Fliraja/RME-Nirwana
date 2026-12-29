@@ -11,8 +11,8 @@
 <div class="ketik" id="{{ $p }}-resep-ketik" data-bentuk="{{ json_encode($bentuk) }}">
     <label class="racikan-label" for="{{ $p }}-ketik-teks">Resep (satu obat per baris)</label>
     <div class="ketik-panduan" id="{{ $p }}-ketik-panduan">
-        <div><strong>Obat tunggal</strong> (nama, aturan pakai, jumlah): <span class="ketik-panduan-contoh">paracetamol 500 mg 3x1 sesudah makan 15</span></div>
-        <div><strong>Racikan</strong> ((bahan, bahan) bentuk aturan (jumlah)): <span class="ketik-panduan-contoh">(paracetamol 200 mg, simdrol 1/2 tab) kapsul 3x1 (15)</span></div>
+        <div><strong>Obat tunggal</strong> (nama, aturan pakai, jumlah): <code class="ketik-panduan-contoh">paracetamol 500 mg 3x1 sesudah makan 15</code></div>
+        <div><strong>Racikan</strong> ((bahan, bahan) bentuk aturan (jumlah)): <code class="ketik-panduan-contoh">(paracetamol 200 mg, simdrol 1/2 tab) kapsul 3x1 (15)</code></div>
     </div>
     <textarea id="{{ $p }}-ketik-teks" class="form-control ketik-teks" data-ketik-teks rows="5" spellcheck="false" autocomplete="off"
         aria-describedby="{{ $p }}-ketik-panduan"
