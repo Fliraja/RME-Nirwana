@@ -86,7 +86,7 @@ class RalanController extends Controller
         return view('riwayat.kunjungan', ['riwayat' => $riwayat->halaman($no_rkm_medis), 'noRkmMedis' => $no_rkm_medis]);
     }
 
-    public function getSoapPasien($no_rawat, KfrService $kfrService)
+    public function getSoapPasien($no_rawat, KfrService $kfrService, \App\Services\Ralan\GambarMataService $gambarMataService)
     {
         $no_rawat = str_replace('-', '/', $no_rawat);
 
@@ -96,8 +96,11 @@ class RalanController extends Controller
 
         if ($pasien) {
             $kfr = $pasien->kd_poli === KfrService::POLI ? $kfrService->isianAwal($no_rawat) : null;
+            $bolehGambarMata = \App\Http\Middleware\DokterMata::boleh()
+                && $pasien->kd_dokter === (string) session('decrypted_id');
+            $adaGambarMata = $bolehGambarMata && $gambarMataService->cari($no_rawat) !== null;
 
-            return view('ralan.soap', compact('pasien', 'kfr'));
+            return view('ralan.soap', compact('pasien', 'kfr', 'bolehGambarMata', 'adaGambarMata'));
         }
 
         return "<div class='alert alert-danger'>Data pendaftaran tidak ditemukan.</div>";

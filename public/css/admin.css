@@ -1739,3 +1739,33 @@ a:hover {
 @media (pointer: coarse) {
     .halaman-kembali { min-height: 44px; }
 }
+
+/* Gambar Mata rawat jalan (khusus dokter mata, resources/views/ralan/partials/gambar_mata_modal.blade.php) */
+.gm-aksi { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.gm-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.75rem; }
+.gm-alat { border: 1px solid #cbd5e1; background: #fff; color: #334155; font-weight: 500; }
+.gm-alat:hover { border-color: #0d7a4a; color: #0d7a4a; }
+.gm-alat.aktif { border-color: #15a362; background: #f0fdf4; color: #166534; font-weight: 600; }
+.gm-alat-hapus { border-color: #fecdd3; color: #be123c; }
+.gm-alat-hapus:hover { border-color: #be123c; background: #fff1f2; color: #be123c; }
+.gm-alat:focus-visible, .gm-warna:focus-visible, .gm-tebal:focus-visible { outline: 2px solid #0d7a4a; outline-offset: 2px; box-shadow: none; }
+.gm-kontrol { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0; font-size: 0.8rem; font-weight: 600; color: #475569; }
+.gm-warna { width: 34px; height: 31px; padding: 2px; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); background: #fff; cursor: pointer; }
+.gm-tebal { width: auto; min-width: 72px; }
+.gm-kanvas-wadah { border: 1px solid #cbd5e1; border-radius: var(--radius-sm); background: #fff; overflow: hidden; }
+.gm-kanvas { display: block; width: 100%; height: auto; aspect-ratio: 800 / 500; touch-action: none; cursor: crosshair; }
+.gm-status { margin-bottom: 0.6rem; padding: 0.45rem 0.65rem; border-radius: var(--radius-sm); background: #f1f5f9; color: #334155; font-size: 0.85rem; }
+.gm-status-galat { background: #fff1f2; color: #be123c; font-weight: 600; }
+.gm-lihat-wadah { text-align: center; }
+.gm-lihat-img { max-width: 100%; height: auto; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); background: #fff; }
+.gm-meta { margin: 0; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0.35rem 0.75rem; font-size: 0.875rem; }
+.gm-meta dt { color: #64748b; font-weight: 600; }
+.gm-meta dd { margin: 0; color: #334155; white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-width: 575.98px) {
+    .gm-meta { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+    .gm-meta dt { margin-top: 0.4rem; }
+}
+@media (pointer: coarse) {
+    .gm-aksi .btn, .gm-alat, .gm-warna, .gm-tebal { min-height: 44px; }
+    .gm-warna { width: 44px; }
+}

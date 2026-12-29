@@ -7,6 +7,11 @@ return [
         'prefix_dokter' => 'DU.',
     ],
 
+    'gambar_mata' => [
+        'dokter' => array_values(array_filter(array_map('trim',
+            explode(',', (string) env('RME_GAMBAR_MATA_DOKTER', 'sppm1'))))),
+    ],
+
     'obat' => [
         // Satu-satunya gudang yang berisi stok nyata; pemberian obat dari IGD juga memotong stok ini.
         'kd_bangsal_stok' => 'APT',

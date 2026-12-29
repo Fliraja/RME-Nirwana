@@ -188,3 +188,11 @@ Mockup disetujui user 2026-12-29 (`.superpowers/brainstorm/resep-ketik-1228/rese
 - **Bilah bawah lengket:** "5 baris resep, 2 perlu dicek" atau "siap dikirim", dan "Kirim resep" hijau yang selalu bisa ditekan: bila ada yang kurang, fokus pindah ke isian pertama yang perlu dicek. Butir yang dilewati tidak ikut dikirim dan punya "Baca lagi".
 - **Tidak hilang:** tulisan dan pilihan disimpan per kunjungan di `sessionStorage`, dihapus setelah terkirim; gagal kirim tidak mengosongkan apa pun. Sub-tab terakhir diingat di browser (`localStorage`).
 - **Lebar sempit (container query):** ≤ 700px nama di baris sendiri, Jumlah | Aturan | Lewati di bawahnya; ≤ 480px "Lewati" dan dosis bahan turun ke baris sendiri. Layar ≤ 768px atau layar sentuh: semua kontrol 44px, tulisan isian 16px, tombol kirim selebar bilah.
+
+## 16. Gambar Mata (ralan, khusus dokter mata)
+
+Dial tetap 1/1/1. Spesifikasi: `docs/SPEC-GAMBAR-MATA.md`. Hanya tampil untuk akun `role = user` yang terdaftar di `config('rme.gambar_mata.dokter')` (`sppm1`) pada pasien miliknya sendiri.
+
+- **Tombol di tab SOAP:** sejajar di samping tombol simpan SOAP (`gambar_mata_tombol.blade.php`): "Buat Gambar" (outline) bila belum ada, berubah langsung menjadi "Edit Gambar" + "Lihat Gambar" setelah tersimpan tanpa muat ulang.
+- **Modal editor (`#modalGambarMata`):** di luar `#content-soap`, toolbar `.gm-toolbar` (Pen, Undo, Redo, Tampilkan/Sembunyikan Template, Clear merah `#be123c`, Warna, Tebal 1/3/5/8 px; aktif `#166534` di `#f0fdf4` border `#15a362`), kanvas 800x500 responsif (`aspect-ratio: 800 / 500`, `touch-action: none`, Pointer Events untuk mouse/sentuh/stylus), textarea keterangan (maks 1000), tombol utama "Simpan Gambar".
+- **Modal lihat (`#modalLihatGambarMata`) & PDF:** menampilkan gambar gabungan (template 30% bila dipakai + coretan), keterangan, identitas pasien, dan tombol "Cetak PDF" (A4 potret, kop bersama, gambar 17 cm, tanpa QR/TTE).

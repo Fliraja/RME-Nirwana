@@ -273,6 +273,9 @@
     @endif
 
 </div>
+@if(\App\Http\Middleware\DokterMata::boleh())
+    @include('ralan.partials.gambar_mata_modal')
+@endif
 @endsection
 @push('scripts')
 <script>
@@ -294,8 +297,11 @@
             soapSimpan: "{{ route('ralan.soap.simpan') }}",
             vitalSimpan: "{{ route('ralan.store-vital') }}",
             resumeVerifikasi: "{{ route('ralan.resume.verifikasi') }}",
-            tandaiPerawat: "{{ route('ralan.tandai-perawat') }}"
-        }
+            tandaiPerawat: "{{ route('ralan.tandai-perawat') }}",
+            gambarMataBase: "{{ url('/ralan/gambar-mata') }}",
+            gambarMataStore: "{{ route('ralan.gambar-mata.store') }}"
+        },
+        gambarMataTemplate: "{{ asset('img/eye_template.jpg') }}"
     };
 </script>
 <script src="{{ asset('js/resep/pembaca-resep.js') }}?v={{ filemtime(public_path('js/resep/pembaca-resep.js')) }}"></script>
@@ -303,4 +309,7 @@
 <script src="{{ asset('js/ralan/ralan-core.js') }}?v={{ file_exists(public_path('js/ralan/ralan-core.js')) ? filemtime(public_path('js/ralan/ralan-core.js')) : time() }}"></script>
 <script src="{{ asset('js/ralan/salin-soap.js') }}?v={{ file_exists(public_path('js/ralan/salin-soap.js')) ? filemtime(public_path('js/ralan/salin-soap.js')) : time() }}"></script>
 <script src="{{ asset('js/ralan/salin-resep.js') }}?v={{ file_exists(public_path('js/ralan/salin-resep.js')) ? filemtime(public_path('js/ralan/salin-resep.js')) : time() }}"></script>
+@if(\App\Http\Middleware\DokterMata::boleh())
+<script src="{{ asset('js/ralan/gambar-mata.js') }}?v={{ file_exists(public_path('js/ralan/gambar-mata.js')) ? filemtime(public_path('js/ralan/gambar-mata.js')) : time() }}"></script>
+@endif
 @endpush
