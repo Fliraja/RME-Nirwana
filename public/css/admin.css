@@ -1671,6 +1671,9 @@ a:hover {
 
 /* Kotak resep ketik bebas (design.md bagian 15, partials/resep_ketik.blade.php, public/js/resep/resep-ketik.js). */
 .ketik { container-type: inline-size; }
+.ketik-panduan { margin: 0 0 0.45rem; font-size: 0.8rem; line-height: 1.5; color: #64748b; overflow-wrap: anywhere; }
+.ketik-panduan strong { color: #334155; font-weight: 600; }
+.ketik-panduan-contoh { color: #334155; }
 .ketik-teks { border-color: #7c8aa0; line-height: 1.7; min-height: 8.5rem; }
 .ketik-teks::placeholder, .ketik .form-control::placeholder { color: #64748b; opacity: 1; }
 .ketik-judul { font-size: 0.9rem; font-weight: 600; color: #334155; margin: 1.1rem 0 0.5rem; }
