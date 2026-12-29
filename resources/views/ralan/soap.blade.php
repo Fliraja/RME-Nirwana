@@ -35,9 +35,12 @@
         @include('ralan.partials.kfr')
     @endif
 
-    <button type="submit" class="btn btn-resume-utama px-4 mb-4">
-        <i class="fas fa-save me-2" aria-hidden="true"></i> {{ $kfr ? 'Simpan SOAP & formulir KFR' : 'Simpan Data SOAP' }}
-    </button>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+        <button type="submit" class="btn btn-resume-utama px-4">
+            <i class="fas fa-save me-2" aria-hidden="true"></i> {{ $kfr ? 'Simpan SOAP & formulir KFR' : 'Simpan Data SOAP' }}
+        </button>
+        @include('ralan.partials.gambar_mata_tombol')
+    </div>
 </form>
 
 <hr>

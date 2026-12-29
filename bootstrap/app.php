@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\DokterMata;
 use App\Http\Middleware\HanyaDokterIgd;
 use App\Http\Middleware\KunciRanapRalan;
 use App\Http\Middleware\MultiRoleAuth;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'multi.auth' => MultiRoleAuth::class,
             'dokter.igd' => HanyaDokterIgd::class,
+            'dokter.mata' => DokterMata::class,
             'kunci.ranap' => KunciRanapRalan::class,
         ]);
         $middleware->web(append: [SatukanBarisBaru::class]);

@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LaboratoriumController;
 use App\Http\Controllers\DiagnosaProsedurController;
 use App\Http\Controllers\KfrRalanController;
+use App\Http\Controllers\GambarMataController;
 use App\Http\Controllers\ResumeRalanController;
 
 use App\Http\Controllers\RanapController;
@@ -96,6 +97,14 @@ Route::middleware(['multi.auth'])->group(function () {
     //Formulir Rehab Medik (KFR), poli P003
     Route::get('/ralan/kfr/pdf/asesmen/{no_rawat}', [KfrRalanController::class, 'asesmenPdf'])->name('ralan.kfr.pdf.asesmen');
     Route::get('/ralan/kfr/pdf/uji-fungsi/{no_rawat}', [KfrRalanController::class, 'ujiFungsiPdf'])->name('ralan.kfr.pdf.uji');
+
+    //Gambar Mata (khusus dokter mata terdaftar di config rme.gambar_mata.dokter)
+    Route::middleware('dokter.mata')->prefix('ralan/gambar-mata')->name('ralan.gambar-mata.')->group(function () {
+        Route::post('/', [GambarMataController::class, 'store'])->name('store');
+        Route::get('/{no_rawat}', [GambarMataController::class, 'show'])->name('show');
+        Route::get('/{no_rawat}/file', [GambarMataController::class, 'file'])->name('file');
+        Route::get('/{no_rawat}/pdf', [GambarMataController::class, 'pdf'])->name('pdf');
+    });
 
     //Resep Obat
     Route::get('/ralan/get-resep-pasien/{no_rawat}', [ResepController::class, 'getResepPasien'])->name('ralan.get-resep');
