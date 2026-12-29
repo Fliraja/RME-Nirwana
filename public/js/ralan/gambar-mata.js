@@ -100,7 +100,7 @@
         pointerAktif = null;
         history = [];
         redoStack = [];
-        tampilTemplate = false;
+        tampilTemplate = true;
         userCtx.clearRect(0, 0, LEBAR, TINGGI);
         $keterangan.val('');
         setStatus($status, '');

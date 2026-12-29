@@ -17,8 +17,8 @@
                     <button type="button" class="btn btn-sm gm-alat" data-gm-redo aria-label="Redo (Ctrl+Y)" title="Redo (Ctrl+Y)" disabled>
                         <i class="fas fa-rotate-right" aria-hidden="true"></i> Redo
                     </button>
-                    <button type="button" class="btn btn-sm gm-alat" data-gm-template aria-pressed="false">
-                        Tampilkan Template
+                    <button type="button" class="btn btn-sm gm-alat aktif" data-gm-template aria-pressed="true">
+                        Sembunyikan Template
                     </button>
                     <button type="button" class="btn btn-sm gm-alat gm-alat-hapus" data-gm-clear>
                         <i class="fas fa-eraser me-1" aria-hidden="true"></i> Clear
