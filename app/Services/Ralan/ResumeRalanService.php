@@ -138,9 +138,8 @@ class ResumeRalanService
         $anamnesa = ResumeFormat::buangTtvGanda($anamnesa, ['TD' => $ttv['mentah']['tensi'], 'N' => $ttv['mentah']['nadi'], 'SpO2' => $ttv['mentah']['spo2']]);
 
         $tl = $this->resolver->tentukan($noRawat, $meta);
-        $prosedur =array_filter([$r->prosedur_utama, $r->prosedur_sekunder, $r->prosedur_sekunder2, $r->prosedur_sekunder3], 'strlen');
-        // Tindak lanjut "pulang" biasa tidak ditulis; kontrol, rujuk, APS, rawat inap, meninggal ditaruh di akhir terapi.
-        $terapi = array_filter([implode("\n", $prosedur), trim((string) $r->obat_pulang), $tl['nilai'] === 'pulang' ? '' : $tl['label']], 'strlen');
+        $prosedur = array_filter([$r->prosedur_utama, $r->prosedur_sekunder, $r->prosedur_sekunder2, $r->prosedur_sekunder3], 'strlen');
+        $terapi = array_filter([implode("\n", $prosedur), trim((string) $r->obat_pulang)], 'strlen');
 
         return [
             'reg'           => $reg,
@@ -155,6 +154,7 @@ class ResumeRalanService
             'kodeSekunder'  => implode(', ', array_slice($kodeDx, 1)),
             'kodeProsedur'  => implode(', ', $kodePr),
             'terapi'        => implode("\n", $terapi),
+            'tindakLanjut'  => $tl,
             'biaya'         => $this->biaya->untuk($noRawat),
             'dokterTtd'     => $tab['status'] === 'diverifikasi' ? Dokter::find($meta->diverifikasi_oleh) : null,
         ];
