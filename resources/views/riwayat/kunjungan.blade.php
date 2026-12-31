@@ -132,6 +132,18 @@
                             <dd class="riwayat-redup">SOAP belum ditulis.@if($salinKeSoap && $aktif) <button type="button" class="btn btn-link riwayat-tautan" data-buka-soap>Isi di tab SOAP</button>@endif</dd>
                         @endif
                     @endif
+
+                    @if(!empty($k->rujukan_internal))
+                        <dt>Rujukan internal</dt>
+                        @foreach($k->rujukan_internal as $ri)
+                            <dd><strong>{{ $ri['poli'] }}</strong>@if($ri['deskripsi'] !== ''): {{ $ri['deskripsi'] }}@endif</dd>
+                        @endforeach
+                    @endif
+                    @if(!empty($k->rujukan_eksternal))
+                        @php($re = $k->rujukan_eksternal)
+                        <dt>Rujukan keluar</dt>
+                        <dd><strong>{{ $re['nama_rs'] }}</strong>@if($re['poli'] !== '') ({{ $re['poli'] }}@if($re['dokter'] !== '') · {{ $re['dokter'] }}@endif)@elseif($re['dokter'] !== '') ({{ $re['dokter'] }})@endif @if($re['deskripsi'] !== ''): {{ $re['deskripsi'] }}@endif</dd>
+                    @endif
                 </dl>
 
                 <dl class="riwayat-isi">
