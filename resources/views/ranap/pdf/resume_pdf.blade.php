@@ -30,6 +30,7 @@
     $adaKontrol = !empty($r->kontrol) && $r->kontrol !== '0000-00-00 00:00:00';
     $instruksi = array_filter([
         $adaKontrol ? 'Kontrol: ' . \Carbon\Carbon::parse($r->kontrol)->format('d/m/Y H.i') : '',
+        !empty($rujukanInternal) ? 'Rujukan internal: ' . implode(', ', $rujukanInternal) : '',
         $isi($r->obat_pulang) !== '' ? 'Obat pulang: ' . $isi($r->obat_pulang) : '',
         $isi($r->edukasi),
         $isi($r->diet) !== '' ? 'Diet: ' . $isi($r->diet) : '',

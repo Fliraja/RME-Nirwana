@@ -64,6 +64,7 @@ class ResumeRalanService
                 'pada' => $meta->diverifikasi_pada,
             ] : null,
             'usulanProsedur'  => $terbaru['usulan_prosedur'] ?? [],
+            'rujukan'         => app(\App\Services\Rujukan\RujukanService::class)->dataPanel($noRawat, $kdDokter),
         ];
     }
 
@@ -153,9 +154,10 @@ class ResumeRalanService
             'kodePrimer'    => $kodeDx[0] ?? '',
             'kodeSekunder'  => implode(', ', array_slice($kodeDx, 1)),
             'kodeProsedur'  => implode(', ', $kodePr),
-            'terapi'        => implode("\n", $terapi),
-            'tindakLanjut'  => $tl,
-            'biaya'         => $this->biaya->untuk($noRawat),
+            'terapi'          => implode("\n", $terapi),
+            'tindakLanjut'    => $tl,
+            'rujukanInternal' => app(\App\Services\Rujukan\RujukanService::class)->namaPoliInternal($noRawat),
+            'biaya'           => $this->biaya->untuk($noRawat),
             'dokterTtd'     => $tab['status'] === 'diverifikasi' ? Dokter::find($meta->diverifikasi_oleh) : null,
         ];
     }

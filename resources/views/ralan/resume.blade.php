@@ -114,11 +114,20 @@
                         <label class="form-label small" for="resume-tgl-kontrol">Tanggal kontrol ulang</label>
                         <input type="date" class="form-control form-control-sm resume-input-pendek" id="resume-tgl-kontrol" name="tgl_kontrol" value="{{ $tl['tgl_kontrol'] }}">
                     </div>
-                    <div id="resume-tl-ket" class="mt-2 {{ in_array($tl['nilai'], ['dirujuk', 'aps'], true) ? '' : 'd-none' }}">
-                        <label class="form-label small" for="resume-ket-tl" id="resume-tl-ket-label">{{ $tl['nilai'] === 'dirujuk' ? 'Nama RS / faskes tujuan' : 'Alasan (opsional)' }}</label>
+                    <div id="resume-tl-ket" class="mt-2 {{ $tl['nilai'] === 'aps' ? '' : 'd-none' }}">
+                        <label class="form-label small" for="resume-ket-tl" id="resume-tl-ket-label">Alasan (opsional)</label>
                         <input type="text" class="form-control form-control-sm" id="resume-ket-tl" name="ket_tindak_lanjut" maxlength="100" value="{{ $tl['ket'] }}">
                     </div>
                     <p class="resume-catatan mt-1 mb-0">Rawat inap terisi otomatis dari pendaftaran rawat inap.</p>
+                @endif
+
+                @if(isset($rujukan))
+                    @php
+                        $tampilRujukanRalan = ($tl['nilai'] === 'dirujuk') || $rujukan['internal']->isNotEmpty() || (bool) $rujukan['eksternal'];
+                    @endphp
+                    <div class="mt-3" data-rujukan-wadah data-rujukan-mode="ralan" @unless($tampilRujukanRalan) hidden @endunless>
+                        @include('partials.rujukan_panel', $rujukan + ['bagian' => 'semua'])
+                    </div>
                 @endif
             </fieldset>
         </div>

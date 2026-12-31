@@ -44,8 +44,9 @@ class RanapResumeService
             'selesaiPada'  => $meta?->selesai_pada,
             // Kode casemix menurut prioritas: [0] primer, [1..4] sekunder. Biasanya kosong sampai pasien pulang.
             'kodeDiagnosa' => DB::table('diagnosa_pasien')->where('no_rawat', $noRawat)->where('status', 'Ranap')->orderBy('prioritas')->pluck('kd_penyakit')->all(),
-            'kodeProsedur' => DB::table('prosedur_pasien')->where('no_rawat', $noRawat)->where('status', 'Ranap')->orderBy('prioritas')->pluck('kode')->all(),
-            'kondisi'      => self::kondisi($resume),
+            'kodeProsedur'    => DB::table('prosedur_pasien')->where('no_rawat', $noRawat)->where('status', 'Ranap')->orderBy('prioritas')->pluck('kode')->all(),
+            'kondisi'         => self::kondisi($resume),
+            'rujukanInternal' => app(\App\Services\Rujukan\RujukanService::class)->namaPoliInternal($noRawat),
         ];
     }
 

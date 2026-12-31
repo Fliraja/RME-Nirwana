@@ -149,6 +149,9 @@
                         <td>{!! $kotak($tlNilai === 'meninggal') !!} Meninggal dunia</td>
                     </tr>
                 </table>
+                @if(!empty($rujukanInternal))
+                    <div style="margin-top: 4px;"><strong>Rujukan internal :</strong> {{ implode(', ', $rujukanInternal) }}</div>
+                @endif
             </td>
         </tr>
     </table>

@@ -44,7 +44,7 @@ class ResumeRanapReferensi
         $ref['diagnosis'] = $this->diagnosis($cppt, $igd);
         $ref['tindakan'] = $this->tindakan($noRawat);
         [$ref['terapi'], $ref['obat_pulang']] = $this->obat($noRawat);
-        $ref['kondisi'] = $this->kondisi($kamar->last()?->stts_pulang);
+        $ref['kondisi'] = $this->kondisi($noRawat, $kamar->last()?->stts_pulang);
         $ref['instruksi'] = $this->instruksi($cppt, $igd);
         $ref['kontrol'] = $this->kontrol($noRawat);
 
@@ -272,14 +272,25 @@ class ResumeRanapReferensi
         ];
     }
 
-    private function kondisi(?string $sttsPulang): array
+    private function kondisi(string $noRawat, ?string $sttsPulang): array
     {
-        $stts = self::isi($sttsPulang);
-        if ($stts === '' || $stts === 'Pindah Kamar') {
-            return [];
+        $item = [];
+
+        try {
+            $eks = DB::table('rme_rujukan_eksternal')->where('no_rawat', $noRawat)
+                ->first(['nama_rs', 'tanggal_rujukan']);
+            if ($eks && self::isi($eks->nama_rs) !== '') {
+                $item[] = self::item('Dirujuk ke ' . self::isi($eks->nama_rs), 'Surat rujukan eksternal', 'dokter', $eks->tanggal_rujukan);
+            }
+        } catch (\Throwable) {
         }
 
-        return [self::item($stts, 'Status pulang dari perawat (Khanza)')];
+        $stts = self::isi($sttsPulang);
+        if ($stts !== '' && $stts !== 'Pindah Kamar') {
+            $item[] = self::item($stts, 'Status pulang dari perawat (Khanza)');
+        }
+
+        return $item;
     }
 
     private function instruksi(Collection $cppt, ?object $igd): array

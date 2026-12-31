@@ -29,6 +29,18 @@ class TindakLanjutResolver
             return $this->hasil('rawat_inap', true, 'registrasi rawat inap', $detail);
         }
 
+        try {
+            $eks = DB::table('rme_rujukan_eksternal')->where('no_rawat', $noRawat)
+                ->first(['nama_rs', 'tanggal_rujukan']);
+            if ($eks) {
+                return $this->hasil('dirujuk', true, 'surat rujukan eksternal', [
+                    'Tujuan'  => (string) $eks->nama_rs,
+                    'Tanggal' => self::tanggal($eks->tanggal_rujukan),
+                ], ket: (string) $eks->nama_rs);
+            }
+        } catch (\Throwable) {
+        }
+
         $rujuk = DB::table('rujuk')->where('no_rawat', $noRawat)
             ->orderByDesc('tgl_rujuk')->first(['no_rujuk', 'rujuk_ke', 'tgl_rujuk']);
         if ($rujuk) {

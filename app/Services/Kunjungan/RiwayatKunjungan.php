@@ -88,30 +88,33 @@ class RiwayatKunjungan
         $lab = $this->lab($no);
         $radiologi = $this->radiologi($no);
         ['obat' => $obat, 'obat_salin' => $obatSalin] = $this->obatDanSalin($no);
+        ['internal' => $rujukanInternal, 'eksternal' => $rujukanEksternal] = $this->rujukan($no);
 
-        return $reg->map(function ($r) use ($soap, $igd, $kamar, $dpjp, $cppt, $lab, $radiologi, $obat, $obatSalin) {
+        return $reg->map(function ($r) use ($soap, $igd, $kamar, $dpjp, $cppt, $lab, $radiologi, $obat, $obatSalin, $rujukanInternal, $rujukanEksternal) {
             $n = $r->no_rawat;
             $jenis = $r->status_lanjut === 'Ranap' ? 'ranap'
                 : ($r->kd_poli === config('rme.igd.kd_poli') ? 'igd' : 'poli');
 
             return (object) [
-                'no_rawat'   => $n,
-                'tanggal'    => $r->tgl_registrasi,
-                'jenis'      => $jenis,
-                'unit'       => match ($jenis) {
+                'no_rawat'          => $n,
+                'tanggal'           => $r->tgl_registrasi,
+                'jenis'             => $jenis,
+                'unit'              => match ($jenis) {
                     'ranap' => 'Rawat inap',
                     'igd'   => 'IGD',
                     default => trim($r->poliklinik->nm_poli ?? 'Poli'),
                 },
-                'dokter'     => $r->dokter->nm_dokter ?? null,
-                'lewat_igd'  => $r->kd_poli === config('rme.igd.kd_poli'),
-                'soap'       => $this->soap($soap->get($n)),
-                'igd'        => $this->asesmenIgd($igd->get($n)),
-                'ranap'      => $jenis === 'ranap' ? $this->ranap($kamar->get($n, collect()), $dpjp->get($n, collect()), $cppt->get($n, collect())) : null,
-                'lab'        => $lab->get($n, ['jumlah' => 0, 'luar' => [], 'per_tanggal' => []]),
-                'radiologi'  => $radiologi->get($n, collect())->all(),
-                'obat'       => $obat->get($n, collect())->all(),
-                'obat_salin' => $obatSalin->get($n, collect())->all(),
+                'dokter'            => $r->dokter->nm_dokter ?? null,
+                'lewat_igd'         => $r->kd_poli === config('rme.igd.kd_poli'),
+                'soap'              => $this->soap($soap->get($n)),
+                'igd'               => $this->asesmenIgd($igd->get($n)),
+                'ranap'             => $jenis === 'ranap' ? $this->ranap($kamar->get($n, collect()), $dpjp->get($n, collect()), $cppt->get($n, collect())) : null,
+                'lab'               => $lab->get($n, ['jumlah' => 0, 'luar' => [], 'per_tanggal' => []]),
+                'radiologi'         => $radiologi->get($n, collect())->all(),
+                'obat'              => $obat->get($n, collect())->all(),
+                'obat_salin'        => $obatSalin->get($n, collect())->all(),
+                'rujukan_internal'  => $rujukanInternal->get($n, collect())->all(),
+                'rujukan_eksternal' => $rujukanEksternal->get($n),
             ];
         });
     }
@@ -376,6 +379,46 @@ class RiwayatKunjungan
     private static function angka(float $nilai): string
     {
         return rtrim(rtrim(number_format($nilai, 2, ',', '.'), '0'), ',');
+    }
+
+    /** @return array{internal: Collection, eksternal: Collection} */
+    private function rujukan(array $no): array
+    {
+        $internal = collect();
+        $eksternal = collect();
+
+        try {
+            $internal = DB::table('rme_rujukan_internal as ri')
+                ->join('poliklinik as p', 'p.kd_poli', '=', 'ri.kd_poli_tujuan')
+                ->whereIn('ri.no_rawat', $no)
+                ->orderBy('ri.id')
+                ->get(['ri.no_rawat', 'p.nm_poli', 'ri.diagnosa', 'ri.deskripsi'])
+                ->map(fn ($r) => [
+                    'no_rawat'  => $r->no_rawat,
+                    'poli'      => trim((string) $r->nm_poli),
+                    'diagnosa'  => self::isi($r->diagnosa),
+                    'deskripsi' => self::isi($r->deskripsi),
+                ])
+                ->groupBy('no_rawat');
+        } catch (\Throwable) {
+        }
+
+        try {
+            $eksternal = DB::table('rme_rujukan_eksternal')
+                ->whereIn('no_rawat', $no)
+                ->get(['no_rawat', 'tanggal_rujukan', 'nama_rs', 'poli_tujuan', 'dokter_tujuan', 'deskripsi'])
+                ->keyBy('no_rawat')
+                ->map(fn ($r) => [
+                    'tanggal'   => self::tanggal($r->tanggal_rujukan),
+                    'nama_rs'   => self::isi($r->nama_rs),
+                    'poli'      => self::isi($r->poli_tujuan),
+                    'dokter'    => self::isi($r->dokter_tujuan),
+                    'deskripsi' => self::isi($r->deskripsi),
+                ]);
+        } catch (\Throwable) {
+        }
+
+        return ['internal' => $internal, 'eksternal' => $eksternal];
     }
 
     public static function tanggal(?string $tgl, string $format = 'd/m/Y'): string
