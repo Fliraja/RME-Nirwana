@@ -120,6 +120,13 @@
                     </div>
                     <p class="resume-catatan mt-1 mb-0">Rawat inap terisi otomatis dari pendaftaran rawat inap.</p>
                 @endif
+
+                @if(isset($rujukan))
+                    @php($tampilRujukanRalan = ($tl['nilai'] === 'dirujuk') || $rujukan['internal']->isNotEmpty() || (bool) $rujukan['eksternal'])
+                    <div class="mt-3" data-rujukan-wadah data-rujukan-mode="ralan" @unless($tampilRujukanRalan) hidden @endunless>
+                        @include('partials.rujukan_panel', $rujukan + ['bagian' => 'semua'])
+                    </div>
+                @endif
             </fieldset>
         </div>
 
@@ -140,11 +147,5 @@
             </fieldset>
         </div>
     </form>
-@endif
-
-@if(isset($rujukan))
-    <div data-rujukan-wadah>
-        @include('partials.rujukan_panel', $rujukan + ['sedangDirujuk' => ($form['tindak_lanjut']['nilai'] ?? '') === 'dirujuk'])
-    </div>
 @endif
 </div>

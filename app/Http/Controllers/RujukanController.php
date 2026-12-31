@@ -14,12 +14,18 @@ class RujukanController extends Controller
 {
     public function __construct(private RujukanService $service) {}
 
-    public function panel(string $no_rawat)
+    public function panel(\Illuminate\Http\Request $request, string $no_rawat)
     {
         $noRawat = str_replace('-', '/', $no_rawat);
         abort_unless(DB::table('reg_periksa')->where('no_rawat', $noRawat)->exists(), 404);
 
-        return view('partials.rujukan_panel', $this->service->dataPanel($noRawat, $this->kdDokterLogin()));
+        $bagian = in_array($request->query('bagian'), ['internal', 'eksternal', 'semua'], true)
+            ? $request->query('bagian')
+            : 'semua';
+
+        return view('partials.rujukan_panel', $this->service->dataPanel($noRawat, $this->kdDokterLogin()) + [
+            'bagian' => $bagian,
+        ]);
     }
 
     public function storeInternal(StoreRujukanInternalRequest $request): JsonResponse

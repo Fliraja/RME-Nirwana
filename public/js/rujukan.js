@@ -1,6 +1,7 @@
 /*
- * Kartu Rujukan Internal & Rujukan Eksternal pada Tab Resume Ralan dan Ranap.
- * Seluruh event terdelegasi di document agar tetap berjalan saat tab Resume dimuat via AJAX.
+ * Panel Rujukan Internal & Rujukan Eksternal di dalam Tab Resume Ralan dan Ranap.
+ * Memakai div + data-rujukan-field (tanpa tag <form> bersarang dan tanpa atribut name)
+ * agar tidak mengganggu submit atau serialize() form Resume induk.
  */
 (function () {
     'use strict';
@@ -41,28 +42,28 @@
         }
     }
 
-    function isiField(form, nama, nilai) {
-        var el = form.querySelector('[name="' + nama + '"]');
+    function isiField(wadahForm, nama, nilai) {
+        var el = wadahForm.querySelector('[data-rujukan-field="' + nama + '"]');
         if (!el) return;
         el.value = nilai == null ? '' : String(nilai);
         el.classList.remove('is-invalid');
         el.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
-    function bersihkanGalat(form) {
-        form.querySelectorAll('.is-invalid').forEach(function (el) {
+    function bersihkanGalat(wadahForm) {
+        wadahForm.querySelectorAll('.is-invalid').forEach(function (el) {
             el.classList.remove('is-invalid');
         });
-        form.querySelectorAll('.rujukan-galat').forEach(function (el) {
+        wadahForm.querySelectorAll('.rujukan-galat').forEach(function (el) {
             el.remove();
         });
     }
 
-    function tampilkanGalatValidasi(form, errors) {
-        bersihkanGalat(form);
+    function tampilkanGalatValidasi(wadahForm, errors) {
+        bersihkanGalat(wadahForm);
         var fokusPertama = null;
         Object.keys(errors || {}).forEach(function (nama) {
-            var el = form.querySelector('[name="' + nama + '"]');
+            var el = wadahForm.querySelector('[data-rujukan-field="' + nama + '"]');
             var pesan = Array.isArray(errors[nama]) ? errors[nama][0] : String(errors[nama]);
             if (!el) return;
             el.classList.add('is-invalid');
@@ -73,6 +74,14 @@
             if (!fokusPertama) fokusPertama = el;
         });
         if (fokusPertama) fokusPertama.focus();
+    }
+
+    function kumpulkanData(wadahForm) {
+        var fd = new FormData();
+        wadahForm.querySelectorAll('[data-rujukan-field]').forEach(function (el) {
+            fd.append(el.getAttribute('data-rujukan-field'), el.value == null ? '' : el.value);
+        });
+        return fd;
     }
 
     function muatUlangPanel(panel) {
@@ -88,14 +97,23 @@
             return res.text();
         }).then(function (html) {
             wadah.innerHTML = html;
-            var dirujukAktif = !!document.querySelector('input[name="tindak_lanjut"][value="dirujuk"]:checked, input[name="kondisi_pulang_opsi"][value="dirujuk"]:checked');
-            var kartuEks = wadah.querySelector('[data-kartu-rujukan-eksternal]');
-            if (dirujukAktif && kartuEks) kartuEks.hidden = false;
+            var mode = wadah.getAttribute('data-rujukan-mode');
+            if (mode === 'ralan') {
+                var dirujukRalan = !!document.querySelector('#formResumeRalan input[name="tindak_lanjut"][value="dirujuk"]:checked');
+                var p = wadah.querySelector('[data-rujukan-panel]');
+                var adaData = p && (p.getAttribute('data-ada-internal') === '1' || p.getAttribute('data-ada-eksternal') === '1');
+                wadah.hidden = !(dirujukRalan || adaData);
+            } else if (mode === 'ranap-eksternal') {
+                var dirujukRanap = !!document.querySelector('input[name="kondisi_pulang_opsi"][value="dirujuk"]:checked');
+                var pRanap = wadah.querySelector('[data-rujukan-panel]');
+                var adaEks = pRanap && pRanap.getAttribute('data-ada-eksternal') === '1';
+                wadah.hidden = !(dirujukRanap || adaEks);
+            }
         });
     }
 
-    function aturOpsiPoli(form, kdPoliSedangEdit) {
-        var select = form.querySelector('select[name="kd_poli_tujuan"]');
+    function aturOpsiPoli(wadahForm, kdPoliSedangEdit) {
+        var select = wadahForm.querySelector('select[data-rujukan-field="kd_poli_tujuan"]');
         if (!select) return;
         Array.prototype.forEach.call(select.options, function (opt) {
             if (!opt.value) return;
@@ -113,25 +131,10 @@
     }
 
     function sinkronDirujukKeResume(namaRs) {
-        var radioRalan = document.querySelector('#formResumeRalan input[name="tindak_lanjut"][value="dirujuk"]');
-        if (radioRalan) {
-            if (!radioRalan.disabled) {
-                radioRalan.checked = true;
-                radioRalan.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-            var ketRalan = document.getElementById('resume-ket-tl');
-            if (ketRalan && namaRs) ketRalan.value = namaRs;
-        }
-
-        var radioRanap = document.getElementById('kondisi_dirujuk');
-        if (radioRanap) {
-            if (!radioRanap.disabled) {
-                radioRanap.checked = true;
-                radioRanap.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-            var faskesRanap = document.getElementById('resume_nama_faskes_rujukan');
-            if (faskesRanap && namaRs) faskesRanap.value = namaRs;
-        }
+        var ketRalan = document.getElementById('resume-ket-tl');
+        if (ketRalan && namaRs) ketRalan.value = namaRs;
+        var faskesRanap = document.getElementById('resume_nama_faskes_rujukan');
+        if (faskesRanap && namaRs) faskesRanap.value = namaRs;
     }
 
     function bukaFormEksternal(panel, fokuskan) {
@@ -155,33 +158,42 @@
         formEks.hidden = false;
 
         if (fokuskan) {
-            var fokusEks = formEks.querySelector(namaRsAwal ? '[name="deskripsi"]' : '[name="nama_rs"]');
+            var fokusEks = formEks.querySelector(namaRsAwal ? '[data-rujukan-field="deskripsi"]' : '[data-rujukan-field="nama_rs"]');
             if (fokusEks) fokusEks.focus();
         }
     }
 
     document.addEventListener('change', function (e) {
-        var radio = e.target.closest('input[name="tindak_lanjut"], input[name="kondisi_pulang_opsi"]');
-        if (!radio || !radio.checked) return;
+        var radioRalan = e.target.closest('#formResumeRalan input[name="tindak_lanjut"]');
+        if (radioRalan && radioRalan.checked) {
+            var wadahRalan = document.querySelector('[data-rujukan-wadah][data-rujukan-mode="ralan"]');
+            if (!wadahRalan) return;
+            var panelRalan = wadahRalan.querySelector('[data-rujukan-panel]');
+            var adaTersimpan = panelRalan && (panelRalan.getAttribute('data-ada-internal') === '1' || panelRalan.getAttribute('data-ada-eksternal') === '1');
+            wadahRalan.hidden = !(radioRalan.value === 'dirujuk' || adaTersimpan);
+            return;
+        }
 
-        var panel = document.querySelector('[data-rujukan-panel]');
-        var kartuEks = panel && panel.querySelector('[data-kartu-rujukan-eksternal]');
-        if (!kartuEks) return;
-
-        var belumTersimpan = !!kartuEks.querySelector('[data-rujukan-eksternal-tambah]');
-        if (radio.value === 'dirujuk') {
-            kartuEks.hidden = false;
-            var formEks = kartuEks.querySelector('[data-form-rujukan-eksternal]');
-            if (belumTersimpan && formEks && formEks.hidden) {
-                bukaFormEksternal(panel, false);
+        var radioRanap = e.target.closest('input[name="kondisi_pulang_opsi"]');
+        if (radioRanap && radioRanap.checked) {
+            var wadahRanap = document.querySelector('[data-rujukan-wadah][data-rujukan-mode="ranap-eksternal"]');
+            if (!wadahRanap) return;
+            var panelRanap = wadahRanap.querySelector('[data-rujukan-panel]');
+            var adaEks = panelRanap && panelRanap.getAttribute('data-ada-eksternal') === '1';
+            if (radioRanap.value === 'dirujuk') {
+                wadahRanap.hidden = false;
+                var formEks = panelRanap && panelRanap.querySelector('[data-form-rujukan-eksternal]');
+                if (!adaEks && formEks && formEks.hidden) {
+                    bukaFormEksternal(panelRanap, false);
+                }
+            } else if (!adaEks) {
+                var formTutup = panelRanap && panelRanap.querySelector('[data-form-rujukan-eksternal]');
+                if (formTutup) {
+                    bersihkanGalat(formTutup);
+                    formTutup.hidden = true;
+                }
+                wadahRanap.hidden = true;
             }
-        } else if (belumTersimpan) {
-            var formTutup = kartuEks.querySelector('[data-form-rujukan-eksternal]');
-            if (formTutup) {
-                bersihkanGalat(formTutup);
-                formTutup.hidden = true;
-            }
-            kartuEks.hidden = true;
         }
     });
 
@@ -203,7 +215,7 @@
             isiField(form, 'terapi', auto.terapi || '');
             isiField(form, 'penunjang', auto.penunjang || '');
             form.hidden = false;
-            var poliEl = form.querySelector('[name="kd_poli_tujuan"]');
+            var poliEl = form.querySelector('[data-rujukan-field="kd_poli_tujuan"]');
             if (poliEl) poliEl.focus();
             return;
         }
@@ -225,7 +237,7 @@
             isiField(formEdit, 'terapi', item.terapi || '');
             isiField(formEdit, 'penunjang', item.penunjang || '');
             formEdit.hidden = false;
-            var deskEl = formEdit.querySelector('[name="deskripsi"]');
+            var deskEl = formEdit.querySelector('[data-rujukan-field="deskripsi"]');
             if (deskEl) deskEl.focus();
             return;
         }
@@ -255,18 +267,70 @@
             isiField(formEditEks, 'terapi', itemEks.terapi || '');
             isiField(formEditEks, 'penunjang', itemEks.penunjang || '');
             formEditEks.hidden = false;
-            var deskEks = formEditEks.querySelector('[name="deskripsi"]');
+            var deskEks = formEditEks.querySelector('[data-rujukan-field="deskripsi"]');
             if (deskEks) deskEks.focus();
             return;
         }
 
         var tombolBatal = e.target.closest('[data-rujukan-batal]');
         if (tombolBatal) {
-            var formBatal = tombolBatal.closest('form');
+            var formBatal = tombolBatal.closest('.rujukan-form');
             if (formBatal) {
                 bersihkanGalat(formBatal);
                 formBatal.hidden = true;
             }
+            return;
+        }
+
+        var tombolSimpan = e.target.closest('[data-rujukan-simpan]');
+        if (tombolSimpan) {
+            var jenis = tombolSimpan.getAttribute('data-rujukan-simpan');
+            var wadahForm = tombolSimpan.closest('.rujukan-form');
+            var panelSimpan = tombolSimpan.closest('[data-rujukan-panel]');
+            if (!wadahForm || !panelSimpan) return;
+
+            var url = panelSimpan.getAttribute(jenis === 'internal' ? 'data-url-internal' : 'data-url-eksternal');
+            var teksAwal = tombolSimpan.textContent;
+            bersihkanGalat(wadahForm);
+            tombolSimpan.disabled = true;
+            tombolSimpan.textContent = 'Menyimpan...';
+
+            fetch(url, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrf(),
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: kumpulkanData(wadahForm)
+            }).then(function (res) {
+                return res.json().catch(function () { return {}; }).then(function (json) {
+                    if (!res.ok) {
+                        var err = new Error(json.message || 'Gagal menyimpan rujukan (HTTP ' + res.status + ').');
+                        err.status = res.status;
+                        err.errors = json.errors || null;
+                        throw err;
+                    }
+                    return json;
+                });
+            }).then(function (res) {
+                notif('success', res.message || 'Rujukan disimpan.');
+                if (jenis === 'eksternal' && res.nama_rs) {
+                    sinkronDirujukKeResume(res.nama_rs);
+                }
+                return muatUlangPanel(panelSimpan);
+            }).catch(function (err) {
+                if (err.status === 422 && err.errors) {
+                    tampilkanGalatValidasi(wadahForm, err.errors);
+                    notif('error', 'Periksa isian yang ditandai merah.');
+                } else {
+                    notif('error', err.message || 'Gagal menyimpan rujukan.');
+                }
+            }).finally(function () {
+                tombolSimpan.disabled = false;
+                tombolSimpan.textContent = teksAwal;
+            });
             return;
         }
 
@@ -313,66 +377,6 @@
                 jalankanHapus();
             }
         }
-    });
-
-    document.addEventListener('submit', function (e) {
-        var form = e.target.closest('[data-form-rujukan-internal], [data-form-rujukan-eksternal]');
-        if (!form) return;
-        e.preventDefault();
-
-        var panel = form.closest('[data-rujukan-panel]');
-        if (!panel) return;
-
-        var isInternal = form.hasAttribute('data-form-rujukan-internal');
-        var url = panel.getAttribute(isInternal ? 'data-url-internal' : 'data-url-eksternal');
-        var btn = form.querySelector('button[type="submit"]');
-        var teksAwal = btn ? btn.textContent : '';
-
-        bersihkanGalat(form);
-        if (btn) {
-            btn.disabled = true;
-            btn.textContent = 'Menyimpan...';
-        }
-
-        var fd = new FormData(form);
-        fetch(url, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': csrf(),
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: fd
-        }).then(function (res) {
-            return res.json().catch(function () { return {}; }).then(function (json) {
-                if (!res.ok) {
-                    var err = new Error(json.message || 'Gagal menyimpan rujukan (HTTP ' + res.status + ').');
-                    err.status = res.status;
-                    err.errors = json.errors || null;
-                    throw err;
-                }
-                return json;
-            });
-        }).then(function (res) {
-            notif('success', res.message || 'Rujukan disimpan.');
-            if (!isInternal && res.nama_rs) {
-                sinkronDirujukKeResume(res.nama_rs);
-            }
-            return muatUlangPanel(panel);
-        }).catch(function (err) {
-            if (err.status === 422 && err.errors) {
-                tampilkanGalatValidasi(form, err.errors);
-                notif('error', 'Periksa isian yang ditandai merah.');
-            } else {
-                notif('error', err.message || 'Gagal menyimpan rujukan.');
-            }
-        }).finally(function () {
-            if (btn) {
-                btn.disabled = false;
-                btn.textContent = teksAwal;
-            }
-        });
     });
 
     document.addEventListener('input', function (e) {
