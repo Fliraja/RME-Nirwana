@@ -213,7 +213,7 @@
 
     @if(isset($rujukan))
         <div data-rujukan-wadah>
-            @include('partials.rujukan_panel', $rujukan)
+            @include('partials.rujukan_panel', $rujukan + ['sedangDirujuk' => $kondisi === 'dirujuk'])
         </div>
     @endif
 </div>

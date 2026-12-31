@@ -88,6 +88,9 @@
             return res.text();
         }).then(function (html) {
             wadah.innerHTML = html;
+            var dirujukAktif = !!document.querySelector('input[name="tindak_lanjut"][value="dirujuk"]:checked, input[name="kondisi_pulang_opsi"][value="dirujuk"]:checked');
+            var kartuEks = wadah.querySelector('[data-kartu-rujukan-eksternal]');
+            if (dirujukAktif && kartuEks) kartuEks.hidden = false;
         });
     }
 
@@ -100,6 +103,87 @@
             opt.disabled = terpakai && opt.value !== kdPoliSedangEdit;
         });
     }
+
+    function bacaNamaRsDariResume() {
+        var ralan = document.getElementById('resume-ket-tl');
+        if (ralan && ralan.value && ralan.value.trim() !== '') return ralan.value.trim();
+        var ranap = document.getElementById('resume_nama_faskes_rujukan');
+        if (ranap && ranap.value && ranap.value.trim() !== '') return ranap.value.trim();
+        return '';
+    }
+
+    function sinkronDirujukKeResume(namaRs) {
+        var radioRalan = document.querySelector('#formResumeRalan input[name="tindak_lanjut"][value="dirujuk"]');
+        if (radioRalan) {
+            if (!radioRalan.disabled) {
+                radioRalan.checked = true;
+                radioRalan.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            var ketRalan = document.getElementById('resume-ket-tl');
+            if (ketRalan && namaRs) ketRalan.value = namaRs;
+        }
+
+        var radioRanap = document.getElementById('kondisi_dirujuk');
+        if (radioRanap) {
+            if (!radioRanap.disabled) {
+                radioRanap.checked = true;
+                radioRanap.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            var faskesRanap = document.getElementById('resume_nama_faskes_rujukan');
+            if (faskesRanap && namaRs) faskesRanap.value = namaRs;
+        }
+    }
+
+    function bukaFormEksternal(panel, fokuskan) {
+        var formEks = panel && panel.querySelector('[data-form-rujukan-eksternal]');
+        if (!formEks) return;
+
+        var autoEks = bacaJson(panel, 'data-autofill', {});
+        var eks = autoEks.eksternal || {};
+        var namaRsAwal = eks.nama_rs || bacaNamaRsDariResume();
+
+        bersihkanGalat(formEks);
+        formEks.querySelector('[data-form-judul]').textContent = 'Buat Rujukan Eksternal';
+        isiField(formEks, 'tanggal_rujukan', eks.tanggal_rujukan || '');
+        isiField(formEks, 'nama_rs', namaRsAwal);
+        isiField(formEks, 'poli_tujuan', eks.poli_tujuan || '');
+        isiField(formEks, 'dokter_tujuan', '');
+        isiField(formEks, 'diagnosa', autoEks.diagnosa || '');
+        isiField(formEks, 'deskripsi', '');
+        isiField(formEks, 'terapi', autoEks.terapi || '');
+        isiField(formEks, 'penunjang', autoEks.penunjang || '');
+        formEks.hidden = false;
+
+        if (fokuskan) {
+            var fokusEks = formEks.querySelector(namaRsAwal ? '[name="deskripsi"]' : '[name="nama_rs"]');
+            if (fokusEks) fokusEks.focus();
+        }
+    }
+
+    document.addEventListener('change', function (e) {
+        var radio = e.target.closest('input[name="tindak_lanjut"], input[name="kondisi_pulang_opsi"]');
+        if (!radio || !radio.checked) return;
+
+        var panel = document.querySelector('[data-rujukan-panel]');
+        var kartuEks = panel && panel.querySelector('[data-kartu-rujukan-eksternal]');
+        if (!kartuEks) return;
+
+        var belumTersimpan = !!kartuEks.querySelector('[data-rujukan-eksternal-tambah]');
+        if (radio.value === 'dirujuk') {
+            kartuEks.hidden = false;
+            var formEks = kartuEks.querySelector('[data-form-rujukan-eksternal]');
+            if (belumTersimpan && formEks && formEks.hidden) {
+                bukaFormEksternal(panel, false);
+            }
+        } else if (belumTersimpan) {
+            var formTutup = kartuEks.querySelector('[data-form-rujukan-eksternal]');
+            if (formTutup) {
+                bersihkanGalat(formTutup);
+                formTutup.hidden = true;
+            }
+            kartuEks.hidden = true;
+        }
+    });
 
     document.addEventListener('click', function (e) {
         var tombolTambahInternal = e.target.closest('[data-rujukan-internal-tambah]');
@@ -149,24 +233,7 @@
         var tombolTambahEks = e.target.closest('[data-rujukan-eksternal-tambah]');
         if (tombolTambahEks) {
             var panelEks = tombolTambahEks.closest('[data-rujukan-panel]');
-            var formEks = panelEks && panelEks.querySelector('[data-form-rujukan-eksternal]');
-            if (!formEks) return;
-
-            var autoEks = bacaJson(panelEks, 'data-autofill', {});
-            var eks = autoEks.eksternal || {};
-            bersihkanGalat(formEks);
-            formEks.querySelector('[data-form-judul]').textContent = 'Buat Rujukan Eksternal';
-            isiField(formEks, 'tanggal_rujukan', eks.tanggal_rujukan || '');
-            isiField(formEks, 'nama_rs', eks.nama_rs || '');
-            isiField(formEks, 'poli_tujuan', eks.poli_tujuan || '');
-            isiField(formEks, 'dokter_tujuan', '');
-            isiField(formEks, 'diagnosa', autoEks.diagnosa || '');
-            isiField(formEks, 'deskripsi', '');
-            isiField(formEks, 'terapi', autoEks.terapi || '');
-            isiField(formEks, 'penunjang', autoEks.penunjang || '');
-            formEks.hidden = false;
-            var fokusEks = formEks.querySelector(eks.nama_rs ? '[name="deskripsi"]' : '[name="nama_rs"]');
-            if (fokusEks) fokusEks.focus();
+            bukaFormEksternal(panelEks, true);
             return;
         }
 
@@ -289,6 +356,9 @@
             });
         }).then(function (res) {
             notif('success', res.message || 'Rujukan disimpan.');
+            if (!isInternal && res.nama_rs) {
+                sinkronDirujukKeResume(res.nama_rs);
+            }
             return muatUlangPanel(panel);
         }).catch(function (err) {
             if (err.status === 422 && err.errors) {

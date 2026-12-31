@@ -144,7 +144,7 @@
 
 @if(isset($rujukan))
     <div data-rujukan-wadah>
-        @include('partials.rujukan_panel', $rujukan)
+        @include('partials.rujukan_panel', $rujukan + ['sedangDirujuk' => ($form['tindak_lanjut']['nilai'] ?? '') === 'dirujuk'])
     </div>
 @endif
 </div>

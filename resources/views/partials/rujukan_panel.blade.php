@@ -2,6 +2,7 @@
     $safeNoRawat = str_replace('/', '-', $noRawat);
     $poliTerpakai = $internal->pluck('kd_poli_tujuan')->all();
     $adaPoliTersisa = $daftarPoli->contains(fn ($p) => !in_array($p->kd_poli, $poliTerpakai, true));
+    $tampilEksternal = (bool) $eksternal || (bool) ($sedangDirujuk ?? false);
 @endphp
 
 <div class="rujukan-panel"
@@ -117,8 +118,8 @@
         </div>
     </div>
 
-    {{-- Kartu 2: Rujukan Eksternal (RS / Faskes Lain) --}}
-    <div class="ralan-card mt-3">
+    {{-- Kartu 2: Rujukan Eksternal (hanya tampil bila kondisi pulang Dirujuk atau sudah tersimpan) --}}
+    <div class="ralan-card mt-3" data-kartu-rujukan-eksternal @unless($tampilEksternal) hidden @endunless>
         <div class="ralan-card-head flex-wrap gap-2">
             <span class="d-flex align-items-center gap-2 flex-wrap">
                 <i class="fas fa-truck-medical text-success" aria-hidden="true"></i>
