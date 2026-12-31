@@ -11,6 +11,7 @@ use App\Http\Controllers\LaboratoriumController;
 use App\Http\Controllers\DiagnosaProsedurController;
 use App\Http\Controllers\KfrRalanController;
 use App\Http\Controllers\GambarMataController;
+use App\Http\Controllers\RujukanController;
 use App\Http\Controllers\ResumeRalanController;
 
 use App\Http\Controllers\RanapController;
@@ -135,6 +136,17 @@ Route::middleware(['multi.auth'])->group(function () {
     //Pencarian ICD (dipakai resume ranap)
     Route::get('/ralan/search-icd10', [DiagnosaProsedurController::class, 'searchIcd10'])->name('ralan.search-icd10');
     Route::get('/ralan/search-icd9', [DiagnosaProsedurController::class, 'searchIcd9'])->name('ralan.search-icd9');
+
+    //Rujukan Internal & Eksternal (bersama Ralan dan Ranap)
+    Route::prefix('rujukan')->name('rujukan.')->group(function () {
+        Route::get('/{no_rawat}/panel', [RujukanController::class, 'panel'])->name('panel');
+        Route::post('/internal', [RujukanController::class, 'storeInternal'])->name('internal.store');
+        Route::delete('/internal/{id}', [RujukanController::class, 'destroyInternal'])->whereNumber('id')->name('internal.destroy');
+        Route::get('/internal/{id}/pdf', [RujukanController::class, 'pdfInternal'])->whereNumber('id')->name('internal.pdf');
+        Route::post('/eksternal', [RujukanController::class, 'storeEksternal'])->name('eksternal.store');
+        Route::delete('/eksternal/{no_rawat}', [RujukanController::class, 'destroyEksternal'])->name('eksternal.destroy');
+        Route::get('/eksternal/{no_rawat}/pdf', [RujukanController::class, 'pdfEksternal'])->name('eksternal.pdf');
+    });
 
     //Report Routes
     Route::get('/report/soap', [ReportController::class, 'indexSoap'])->name('report.soap-index');
