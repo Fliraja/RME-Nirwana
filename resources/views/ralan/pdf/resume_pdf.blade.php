@@ -6,6 +6,11 @@
     $rupiah = fn ($n) => 'Rp ' . number_format((float) $n, 0, ',', '.');
     $kosongTulis = '<span class="kosong-tulis">Rp ............</span>';
     $nomor = ['administrasi' => '1', 'jasa_dokter' => '2', 'tindakan' => '', 'apotek' => '3', 'laboratorium' => '4', 'lain' => '5'];
+    $tl = $tindakLanjut ?? ['nilai' => 'pulang', 'tgl_kontrol' => null, 'ket' => null];
+    $tlNilai = $tl['nilai'] ?? 'pulang';
+    $tglKontrol = !empty($tl['tgl_kontrol']) ? \Carbon\Carbon::parse($tl['tgl_kontrol'])->translatedFormat('l, d F Y') : '';
+    $ketRujuk = trim((string) ($tl['ket'] ?? ''));
+    $kotak = fn ($ya) => '<span class="cek">' . ($ya ? '&#9745;' : '&#9744;') . '</span>';
 @endphp
 <!DOCTYPE html>
 <html>
@@ -30,7 +35,11 @@
         .kode { width: 32%; }
         .tinggi-anamnesa { height: 3.2cm; }
         .tinggi-dx { height: 1.4cm; }
-        .tinggi-terapi { height: 2.6cm; }
+        .tinggi-terapi { height: 2.1cm; }
+        /* Kotak centang: Helvetica dompdf tidak punya glyph ini, DejaVu Sans punya. */
+        .cek { font-family: 'DejaVu Sans', sans-serif; font-size: 9pt; }
+        table.kondisi { width: 100%; border-collapse: collapse; }
+        table.kondisi td { border: 0; padding: 1.5px 4px 1.5px 0; vertical-align: top; }
         table.ttv { border-collapse: collapse; margin-top: 6px; }
         table.ttv td { border: 0.8px solid #000; padding: 2px 8px; }
         .penunjang { margin-top: 4px; }
@@ -121,6 +130,25 @@
             <td class="sel kode">
                 <div class="judul-isian">Kode ICD 9 :</div>
                 <div>{{ $kodeProsedur }}</div>
+            </td>
+        </tr>
+        <tr>
+            <td class="sel" colspan="2">
+                <div class="judul-isian">Kondisi Pulang :</div>
+                <table class="kondisi">
+                    <tr>
+                        <td style="width: 52%;">{!! $kotak($tlNilai === 'pulang') !!} Pulang</td>
+                        <td>{!! $kotak($tlNilai === 'rawat_inap') !!} Dilanjutkan rawat inap</td>
+                    </tr>
+                    <tr>
+                        <td>{!! $kotak($tlNilai === 'kontrol') !!} Pulang, kontrol ulang{{ $tlNilai === 'kontrol' && $tglKontrol !== '' ? ' ' . $tglKontrol : '' }}</td>
+                        <td>{!! $kotak($tlNilai === 'dirujuk') !!} Dirujuk{{ $tlNilai === 'dirujuk' && $ketRujuk !== '' ? ' ke ' . $ketRujuk : '' }}</td>
+                    </tr>
+                    <tr>
+                        <td>{!! $kotak($tlNilai === 'aps') !!} Pulang atas permintaan sendiri</td>
+                        <td>{!! $kotak($tlNilai === 'meninggal') !!} Meninggal dunia</td>
+                    </tr>
+                </table>
             </td>
         </tr>
     </table>
