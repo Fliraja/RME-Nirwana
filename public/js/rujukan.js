@@ -42,10 +42,61 @@
         }
     }
 
+    var MAKS_NAMA_RS = 150;
+
+    function pasangSelectRs(wadahForm) {
+        var el = wadahForm && wadahForm.querySelector('select[data-rujukan-rs-select]');
+        if (!el || !window.TomSelect) return null;
+        if (el.tomselect) return el.tomselect;
+
+        var ts = new window.TomSelect(el, {
+            create: true,
+            createOnBlur: true,
+            createFilter: function (input) {
+                var teks = input.trim();
+                return teks.length > 0 && teks.length <= MAKS_NAMA_RS;
+            },
+            maxItems: 1,
+            maxOptions: 150,
+            persist: false,
+            refreshThrottle: 0,
+            placeholder: 'Cari atau ketik nama RS tujuan...',
+            render: {
+                option_create: function (data, escape) {
+                    return '<div class="create">Pakai nama RS: <strong>' + escape(data.input) + '</strong></div>';
+                },
+                no_results: function (data) {
+                    var pjg = data.input.trim().length;
+                    if (pjg <= MAKS_NAMA_RS) return null;
+                    return '<div class="no-results">Nama RS paling banyak ' + MAKS_NAMA_RS + ' karakter, sekarang ' + pjg + '.</div>';
+                }
+            }
+        });
+        ts.on('change', function () {
+            el.classList.remove('is-invalid');
+            if (ts.wrapper) ts.wrapper.classList.remove('is-invalid');
+        });
+        return ts;
+    }
+
     function isiField(wadahForm, nama, nilai) {
         var el = wadahForm.querySelector('[data-rujukan-field="' + nama + '"]');
         if (!el) return;
-        el.value = nilai == null ? '' : String(nilai);
+        var val = nilai == null ? '' : String(nilai);
+        if (el.tomselect) {
+            if (val === '') {
+                el.tomselect.clear(true);
+            } else {
+                if (!el.tomselect.options[val]) {
+                    el.tomselect.addOption({ value: val, text: val });
+                }
+                el.tomselect.setValue(val, true);
+            }
+            el.classList.remove('is-invalid');
+            if (el.tomselect.wrapper) el.tomselect.wrapper.classList.remove('is-invalid');
+            return;
+        }
+        el.value = val;
         el.classList.remove('is-invalid');
         el.dispatchEvent(new Event('input', { bubbles: true }));
     }
@@ -67,19 +118,26 @@
             var pesan = Array.isArray(errors[nama]) ? errors[nama][0] : String(errors[nama]);
             if (!el) return;
             el.classList.add('is-invalid');
+            if (el.tomselect && el.tomselect.wrapper) {
+                el.tomselect.wrapper.classList.add('is-invalid');
+            }
             var p = document.createElement('div');
             p.className = 'invalid-feedback d-block rujukan-galat';
             p.textContent = pesan;
             el.parentNode.appendChild(p);
             if (!fokusPertama) fokusPertama = el;
         });
-        if (fokusPertama) fokusPertama.focus();
+        if (fokusPertama) {
+            if (fokusPertama.tomselect) fokusPertama.tomselect.focus();
+            else fokusPertama.focus();
+        }
     }
 
     function kumpulkanData(wadahForm) {
         var fd = new FormData();
         wadahForm.querySelectorAll('[data-rujukan-field]').forEach(function (el) {
-            fd.append(el.getAttribute('data-rujukan-field'), el.value == null ? '' : el.value);
+            var nilai = el.tomselect ? el.tomselect.getValue() : el.value;
+            fd.append(el.getAttribute('data-rujukan-field'), nilai == null ? '' : nilai);
         });
         return fd;
     }
@@ -146,6 +204,7 @@
         var namaRsAwal = eks.nama_rs || bacaNamaRsDariResume();
 
         bersihkanGalat(formEks);
+        pasangSelectRs(formEks);
         formEks.querySelector('[data-form-judul]').textContent = 'Buat Rujukan Eksternal';
         isiField(formEks, 'tanggal_rujukan', eks.tanggal_rujukan || '');
         isiField(formEks, 'nama_rs', namaRsAwal);
@@ -159,7 +218,10 @@
 
         if (fokuskan) {
             var fokusEks = formEks.querySelector(namaRsAwal ? '[data-rujukan-field="deskripsi"]' : '[data-rujukan-field="nama_rs"]');
-            if (fokusEks) fokusEks.focus();
+            if (fokusEks) {
+                if (fokusEks.tomselect) fokusEks.tomselect.focus();
+                else fokusEks.focus();
+            }
         }
     }
 
@@ -257,6 +319,7 @@
 
             var itemEks = bacaJson(tombolEditEks, 'data-item', {});
             bersihkanGalat(formEditEks);
+            pasangSelectRs(formEditEks);
             formEditEks.querySelector('[data-form-judul]').textContent = 'Edit Rujukan Eksternal';
             isiField(formEditEks, 'tanggal_rujukan', itemEks.tanggal_rujukan || '');
             isiField(formEditEks, 'nama_rs', itemEks.nama_rs || '');

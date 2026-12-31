@@ -33,9 +33,23 @@ class RujukanAutofillService
     }
 
     /** @return list<string> */
-    public function saranRs(int $batas = 30): array
+    public function saranRs(int $batas = 150): array
     {
         $daftar = collect();
+
+        try {
+            $daftar = $daftar->merge(
+                DB::table('rme_rujukan_eksternal')
+                    ->select('nama_rs', DB::raw('COUNT(*) as jml'))
+                    ->whereNotNull('nama_rs')
+                    ->where('nama_rs', '!=', '')
+                    ->groupBy('nama_rs')
+                    ->orderByDesc('jml')
+                    ->limit($batas)
+                    ->pluck('nama_rs')
+            );
+        } catch (Throwable) {
+        }
 
         try {
             $daftar = $daftar->merge(
@@ -68,7 +82,7 @@ class RujukanAutofillService
         return $daftar
             ->map(fn ($v) => trim((string) $v))
             ->filter(fn ($v) => $v !== '' && $v !== '-')
-            ->unique()
+            ->unique(fn ($v) => mb_strtolower($v))
             ->take($batas)
             ->values()
             ->all();

@@ -187,11 +187,6 @@
                 @endif
 
                 @if($bolehMenulis)
-                    <datalist id="datalist-rs-rujukan">
-                        @foreach($saranRs as $rs)
-                            <option value="{{ $rs }}"></option>
-                        @endforeach
-                    </datalist>
                     <div class="rujukan-form" data-form-rujukan-eksternal hidden>
                         <input type="hidden" data-rujukan-field="no_rawat" value="{{ $noRawat }}">
                         <h4 class="rujukan-form-judul" data-form-judul>Buat Rujukan Eksternal</h4>
@@ -203,7 +198,12 @@
                             </div>
                             <div class="col-md-8">
                                 <label class="form-label small fw-semibold" for="re-rs-{{ $safeNoRawat }}">Nama Rumah Sakit / Faskes Tujuan</label>
-                                <input type="text" data-rujukan-field="nama_rs" id="re-rs-{{ $safeNoRawat }}" list="datalist-rs-rujukan" maxlength="150" class="form-control form-control-sm" placeholder="Ketik atau pilih nama RS tujuan...">
+                                <select data-rujukan-field="nama_rs" data-rujukan-rs-select id="re-rs-{{ $safeNoRawat }}" class="form-select form-select-sm" placeholder="Cari atau ketik nama RS tujuan...">
+                                    <option value="">Cari atau ketik nama RS tujuan...</option>
+                                    @foreach($saranRs as $rs)
+                                        <option value="{{ $rs }}">{{ $rs }}</option>
+                                    @endforeach
+                                </select>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-semibold" for="re-poli-{{ $safeNoRawat }}">Poli Tujuan <span class="rujukan-opsional">(opsional)</span></label>
