@@ -142,10 +142,41 @@
         return fd;
     }
 
-    function muatUlangPanel(panel) {
+    function sinkronKetRalan(panel) {
+        var ketBox = document.getElementById('resume-tl-ket');
+        if (!ketBox) return;
+        var radioTl = document.querySelector('#formResumeRalan input[name="tindak_lanjut"]:checked');
+        if (!radioTl || radioTl.value !== 'dirujuk') return;
+        var aktif = panel && panel.querySelector('input[data-rujukan-jenis]:checked');
+        var jenis = aktif ? aktif.getAttribute('data-rujukan-jenis') : 'internal';
+        ketBox.classList.toggle('d-none', jenis !== 'eksternal');
+    }
+
+    function pilihJenisRujukan(panel, jenis) {
+        if (!panel) return;
+        panel.querySelectorAll('input[data-rujukan-jenis]').forEach(function (r) {
+            var cocok = r.getAttribute('data-rujukan-jenis') === jenis;
+            r.checked = cocok;
+            var lbl = r.closest('.rujukan-jenis-pilihan');
+            if (lbl) lbl.classList.toggle('aktif', cocok);
+        });
+        var kartuInt = panel.querySelector('[data-kartu-rujukan-internal]');
+        var kartuEks = panel.querySelector('[data-kartu-rujukan-eksternal]');
+        if (kartuInt) kartuInt.hidden = jenis !== 'internal';
+        if (kartuEks) kartuEks.hidden = jenis !== 'eksternal';
+        sinkronKetRalan(panel);
+    }
+
+    function muatUlangPanel(panel, jenisDipertahankan) {
         var wadah = panel.closest('[data-rujukan-wadah]');
         var url = panel.getAttribute('data-url-panel');
         if (!wadah || !url) return Promise.resolve();
+
+        var jenisSebelum = jenisDipertahankan || null;
+        if (!jenisSebelum) {
+            var radioAktif = panel.querySelector('input[data-rujukan-jenis]:checked');
+            if (radioAktif) jenisSebelum = radioAktif.getAttribute('data-rujukan-jenis');
+        }
 
         return fetch(url, {
             credentials: 'same-origin',
@@ -156,15 +187,19 @@
         }).then(function (html) {
             wadah.innerHTML = html;
             var mode = wadah.getAttribute('data-rujukan-mode');
+            var p = wadah.querySelector('[data-rujukan-panel]');
             if (mode === 'ralan') {
                 var dirujukRalan = !!document.querySelector('#formResumeRalan input[name="tindak_lanjut"][value="dirujuk"]:checked');
-                var p = wadah.querySelector('[data-rujukan-panel]');
                 var adaData = p && (p.getAttribute('data-ada-internal') === '1' || p.getAttribute('data-ada-eksternal') === '1');
                 wadah.hidden = !(dirujukRalan || adaData);
+                if (p && jenisSebelum) {
+                    pilihJenisRujukan(p, jenisSebelum);
+                } else {
+                    sinkronKetRalan(p);
+                }
             } else if (mode === 'ranap-eksternal') {
                 var dirujukRanap = !!document.querySelector('input[name="kondisi_pulang_opsi"][value="dirujuk"]:checked');
-                var pRanap = wadah.querySelector('[data-rujukan-panel]');
-                var adaEks = pRanap && pRanap.getAttribute('data-ada-eksternal') === '1';
+                var adaEks = p && p.getAttribute('data-ada-eksternal') === '1';
                 wadah.hidden = !(dirujukRanap || adaEks);
             }
         });
@@ -226,6 +261,13 @@
     }
 
     document.addEventListener('change', function (e) {
+        var radioJenis = e.target.closest('input[data-rujukan-jenis]');
+        if (radioJenis) {
+            var panelJenis = radioJenis.closest('[data-rujukan-panel]');
+            pilihJenisRujukan(panelJenis, radioJenis.getAttribute('data-rujukan-jenis'));
+            return;
+        }
+
         var radioRalan = e.target.closest('#formResumeRalan input[name="tindak_lanjut"]');
         if (radioRalan && radioRalan.checked) {
             var wadahRalan = document.querySelector('[data-rujukan-wadah][data-rujukan-mode="ralan"]');
@@ -233,6 +275,9 @@
             var panelRalan = wadahRalan.querySelector('[data-rujukan-panel]');
             var adaTersimpan = panelRalan && (panelRalan.getAttribute('data-ada-internal') === '1' || panelRalan.getAttribute('data-ada-eksternal') === '1');
             wadahRalan.hidden = !(radioRalan.value === 'dirujuk' || adaTersimpan);
+            if (radioRalan.value === 'dirujuk') {
+                window.setTimeout(function () { sinkronKetRalan(panelRalan); }, 0);
+            }
             return;
         }
 
@@ -265,6 +310,11 @@
             var panel = tombolTambahInternal.closest('[data-rujukan-panel]');
             var form = panel && panel.querySelector('[data-form-rujukan-internal]');
             if (!form) return;
+
+            var pemicuRanap = panel.querySelector('[data-rujukan-ranap-pemicu]');
+            var kartuInt = panel.querySelector('[data-kartu-rujukan-internal]');
+            if (pemicuRanap) pemicuRanap.hidden = true;
+            if (kartuInt) kartuInt.hidden = false;
 
             var auto = bacaJson(panel, 'data-autofill', {});
             bersihkanGalat(form);
@@ -338,9 +388,16 @@
         var tombolBatal = e.target.closest('[data-rujukan-batal]');
         if (tombolBatal) {
             var formBatal = tombolBatal.closest('.rujukan-form');
+            var panelBatal = tombolBatal.closest('[data-rujukan-panel]');
             if (formBatal) {
                 bersihkanGalat(formBatal);
                 formBatal.hidden = true;
+            }
+            if (panelBatal && panelBatal.getAttribute('data-bagian') === 'internal' && panelBatal.getAttribute('data-ada-internal') === '0') {
+                var kartuIntBatal = panelBatal.querySelector('[data-kartu-rujukan-internal]');
+                var pemicuBatal = panelBatal.querySelector('[data-rujukan-ranap-pemicu]');
+                if (kartuIntBatal) kartuIntBatal.hidden = true;
+                if (pemicuBatal) pemicuBatal.hidden = false;
             }
             return;
         }
@@ -382,7 +439,7 @@
                 if (jenis === 'eksternal' && res.nama_rs) {
                     sinkronDirujukKeResume(res.nama_rs);
                 }
-                return muatUlangPanel(panelSimpan);
+                return muatUlangPanel(panelSimpan, jenis);
             }).catch(function (err) {
                 if (err.status === 422 && err.errors) {
                     tampilkanGalatValidasi(wadahForm, err.errors);

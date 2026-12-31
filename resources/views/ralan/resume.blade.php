@@ -114,7 +114,11 @@
                         <label class="form-label small" for="resume-tgl-kontrol">Tanggal kontrol ulang</label>
                         <input type="date" class="form-control form-control-sm resume-input-pendek" id="resume-tgl-kontrol" name="tgl_kontrol" value="{{ $tl['tgl_kontrol'] }}">
                     </div>
-                    <div id="resume-tl-ket" class="mt-2 {{ in_array($tl['nilai'], ['dirujuk', 'aps'], true) ? '' : 'd-none' }}">
+                    @php
+                        $tampilKetAwal = $tl['nilai'] === 'aps'
+                            || ($tl['nilai'] === 'dirujuk' && (!isset($rujukan) || ($rujukan['eksternal'] && $rujukan['internal']->isEmpty())));
+                    @endphp
+                    <div id="resume-tl-ket" class="mt-2 {{ $tampilKetAwal ? '' : 'd-none' }}">
                         <label class="form-label small" for="resume-ket-tl" id="resume-tl-ket-label">{{ $tl['nilai'] === 'dirujuk' ? 'Nama RS / faskes tujuan' : 'Alasan (opsional)' }}</label>
                         <input type="text" class="form-control form-control-sm" id="resume-ket-tl" name="ket_tindak_lanjut" maxlength="100" value="{{ $tl['ket'] }}">
                     </div>

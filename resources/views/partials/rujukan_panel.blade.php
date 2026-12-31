@@ -5,10 +5,13 @@
     $tampilBlokEksternal = $bagian === 'semua' || $bagian === 'eksternal';
     $poliTerpakai = $internal->pluck('kd_poli_tujuan')->all();
     $adaPoliTersisa = $daftarPoli->contains(fn ($p) => !in_array($p->kd_poli, $poliTerpakai, true));
+    $jenisAktif = ($eksternal && $internal->isEmpty()) ? 'eksternal' : 'internal';
+    $sembunyiKartuInternalRanap = $bagian === 'internal' && $internal->isEmpty();
 @endphp
 
 <div class="rujukan-panel"
      data-rujukan-panel
+     data-bagian="{{ $bagian }}"
      data-no-rawat="{{ $noRawat }}"
      data-url-panel="{{ route('rujukan.panel', ['no_rawat' => $safeNoRawat, 'bagian' => $bagian]) }}"
      data-url-internal="{{ route('rujukan.internal.store') }}"
@@ -17,8 +20,34 @@
      data-ada-eksternal="{{ $eksternal ? '1' : '0' }}"
      data-autofill="{{ json_encode($autofill ?? []) }}">
 
+    @if($bagian === 'semua')
+        <div class="rujukan-jenis" role="radiogroup" aria-label="Jenis rujukan">
+            <label class="rujukan-jenis-pilihan {{ $jenisAktif === 'internal' ? 'aktif' : '' }}">
+                <input type="radio" class="form-check-input mt-0" data-rujukan-jenis="internal" @checked($jenisAktif === 'internal')>
+                <span>Rujukan Internal (Antar Poli)</span>
+                @if($internal->isNotEmpty())
+                    <span class="resume-status resume-status-ok">{{ $internal->count() }} poli</span>
+                @endif
+            </label>
+            <label class="rujukan-jenis-pilihan {{ $jenisAktif === 'eksternal' ? 'aktif' : '' }}">
+                <input type="radio" class="form-check-input mt-0" data-rujukan-jenis="eksternal" @checked($jenisAktif === 'eksternal')>
+                <span>Rujukan Eksternal (RS / Faskes Lain)</span>
+                @if($eksternal)
+                    <span class="resume-status resume-status-ok">Tersimpan</span>
+                @endif
+            </label>
+        </div>
+    @endif
+
     @if($tampilBlokInternal)
-        <div class="rujukan-kotak">
+        @if($sembunyiKartuInternalRanap && $bolehMenulis && $adaPoliTersisa)
+            <div data-rujukan-ranap-pemicu>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-rujukan-internal-tambah>
+                    <i class="fas fa-plus me-1" aria-hidden="true"></i>Rujukan internal antar poli
+                </button>
+            </div>
+        @endif
+        <div class="rujukan-kotak" data-kartu-rujukan-internal @if(($bagian === 'semua' && $jenisAktif !== 'internal') || $sembunyiKartuInternalRanap) hidden @endif>
             <div class="rujukan-kotak-kepala">
                 <span class="d-flex align-items-center gap-2 flex-wrap">
                     <i class="fas fa-hospital-user text-success" aria-hidden="true"></i>
@@ -125,7 +154,7 @@
     @endif
 
     @if($tampilBlokEksternal)
-        <div class="rujukan-kotak" data-kartu-rujukan-eksternal>
+        <div class="rujukan-kotak" data-kartu-rujukan-eksternal @if($bagian === 'semua' && $jenisAktif !== 'eksternal') hidden @endif>
             <div class="rujukan-kotak-kepala">
                 <span class="d-flex align-items-center gap-2 flex-wrap">
                     <i class="fas fa-truck-medical text-success" aria-hidden="true"></i>
