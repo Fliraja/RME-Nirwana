@@ -64,6 +64,7 @@ class ResumeRalanService
                 'pada' => $meta->diverifikasi_pada,
             ] : null,
             'usulanProsedur'  => $terbaru['usulan_prosedur'] ?? [],
+            'rujukan'         => app(\App\Services\Rujukan\RujukanService::class)->dataPanel($noRawat, $kdDokter),
         ];
     }
 

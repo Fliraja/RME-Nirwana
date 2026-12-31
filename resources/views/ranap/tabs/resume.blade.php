@@ -210,4 +210,10 @@
             @endif
         </div>
     </form>
+
+    @if(isset($rujukan))
+        <div data-rujukan-wadah>
+            @include('partials.rujukan_panel', $rujukan)
+        </div>
+    @endif
 </div>

@@ -196,3 +196,11 @@ Dial tetap 1/1/1. Spesifikasi: `docs/SPEC-GAMBAR-MATA.md`. Hanya tampil untuk ak
 - **Tombol di tab SOAP:** sejajar di samping tombol simpan SOAP (`gambar_mata_tombol.blade.php`): "Buat Gambar" (outline) bila belum ada, berubah langsung menjadi "Edit Gambar" + "Lihat Gambar" setelah tersimpan tanpa muat ulang.
 - **Modal editor (`#modalGambarMata`):** di luar `#content-soap`, toolbar `.gm-toolbar` (Pen, Undo, Redo, Tampilkan/Sembunyikan Template, Clear merah `#be123c`, Warna, Tebal 1/3/5/8 px; aktif `#166534` di `#f0fdf4` border `#15a362`), kanvas 800x500 responsif (`aspect-ratio: 800 / 500`, `touch-action: none`, Pointer Events untuk mouse/sentuh/stylus), textarea keterangan (maks 1000), tombol utama "Simpan Gambar".
 - **Modal lihat (`#modalLihatGambarMata`) & PDF:** menampilkan gambar gabungan (template 30% bila dipakai + coretan), keterangan, identitas pasien, dan tombol "Cetak PDF" (A4 potret, kop bersama, gambar 17 cm, tanpa QR/TTE).
+
+## 17. Rujukan Internal dan Rujukan Eksternal (Ralan & Ranap)
+
+Dial tetap 1/1/1. Spesifikasi: `docs/SPEC-RUJUKAN-INTERNAL-EKSTERNAL.md`. Satu partial bersama `partials/rujukan_panel.blade.php` + `public/js/rujukan.js` dipasang di bawah form Resume Medis pada Tab `RESUME` modul Ralan dan Ranap.
+
+- **Dua kartu collapse (`.rujukan-panel`):** "Rujukan Internal Antar Poli" (bisa >1 poli tujuan per kunjungan, `UNIQUE(no_rawat, kd_poli_tujuan)`) dan "Rujukan Eksternal (RS / Faskes Lain)" (maks 1 per kunjungan, `UNIQUE(no_rawat)`). Form disembunyikan sampai tombol `+ Buat Rujukan ...` atau `Edit` ditekan; simpan/hapus hanya memuat ulang `#wadah-rujukan` tanpa mengganggu form Resume Medis.
+- **Auto-fill & sinkronisasi:** Diagnosa, Terapi, dan Penunjang terisi otomatis dari data kunjungan; Rujukan Eksternal juga membaca `bridging_rujukan_bpjs` / `rujuk` Khanza untuk prefill Nama RS, Tanggal, dan Poli Tujuan tanpa menulis ke tabel Khanza. Rujukan Eksternal tersinkron otomatis ke Kondisi Pulang Resume Ralan (`Dirujuk ke ...`).
+- **Cetakan PDF & Riwayat:** tersedia PDF `SURAT RUJUKAN INTERNAL` dan `SURAT PENGANTAR RUJUKAN` (A4 potret, kop bersama, tanpa QR), baris ringkas di PDF Resume Ralan & Ranap, serta tampil di kartu Tab Riwayat.

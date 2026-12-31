@@ -61,6 +61,7 @@ class ResumeRanapService
             'terisi'       => $resume ? self::terisi($resume) : [],
             'kamar'        => DB::table('kamar_inap')->where('no_rawat', $noRawat)->orderBy('tgl_masuk')->orderBy('jam_masuk')->first(),
             'reg'          => DB::table('reg_periksa')->where('no_rawat', $noRawat)->first(),
+            'rujukan'      => app(\App\Services\Rujukan\RujukanService::class)->dataPanel($noRawat, $kdDokter),
         ];
     }
 

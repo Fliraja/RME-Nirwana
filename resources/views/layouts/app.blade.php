@@ -24,6 +24,7 @@
     <script src="{{ asset('js/aturan-pakai.js') }}?v={{ filemtime(public_path('js/aturan-pakai.js')) }}"></script>
     <script src="{{ asset('js/cari-obat.js') }}?v={{ filemtime(public_path('js/cari-obat.js')) }}"></script>
     <script src="{{ asset('js/racikan.js') }}?v={{ filemtime(public_path('js/racikan.js')) }}"></script>
+    <script src="{{ asset('js/rujukan.js') }}?v={{ filemtime(public_path('js/rujukan.js')) }}"></script>
     
     @stack('styles')
 </head>

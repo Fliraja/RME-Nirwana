@@ -1769,3 +1769,29 @@ a:hover {
     .gm-aksi .btn, .gm-alat, .gm-warna, .gm-tebal { min-height: 44px; }
     .gm-warna { width: 44px; }
 }
+
+/* Kartu Rujukan Internal & Eksternal (partials/rujukan_panel.blade.php, public/js/rujukan.js) */
+.rujukan-kosong { margin: 0; font-size: 0.85rem; color: #64748b; }
+.rujukan-daftar { display: flex; flex-direction: column; gap: 0.75rem; }
+.rujukan-item { border: 1px solid #e2e8f0; border-radius: var(--radius-sm); padding: 0.7rem 0.85rem; background: #fff; }
+.rujukan-item-kepala { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.65rem; margin-bottom: 0.5rem; }
+.rujukan-poli-badge { font-size: 0.8rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-sm); background: #dcfce7; color: #166534; }
+.rujukan-meta { font-size: 0.8rem; color: #64748b; overflow-wrap: anywhere; }
+.rujukan-item-aksi { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-left: auto; }
+.rujukan-ringkas { margin: 0; display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 0.25rem 0.75rem; font-size: 0.85rem; }
+.rujukan-ringkas dt { color: #64748b; font-weight: 600; font-size: 0.78rem; }
+.rujukan-ringkas dd { margin: 0; color: #334155; white-space: pre-line; overflow-wrap: anywhere; }
+.rujukan-form { margin-top: 0.85rem; padding: 0.85rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-sm); }
+.rujukan-form[hidden] { display: none; }
+.rujukan-form-judul { font-size: 0.875rem; font-weight: 600; color: #334155; margin: 0 0 0.75rem; }
+.rujukan-opsional { font-weight: 400; color: #64748b; }
+.rujukan-form-aksi { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 0.85rem; }
+.rujukan-panel .btn:focus-visible, .rujukan-panel .form-control:focus-visible, .rujukan-panel .form-select:focus-visible { outline: 2px solid #0d7a4a; outline-offset: 2px; box-shadow: none; }
+@media (max-width: 575.98px) {
+    .rujukan-ringkas { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
+    .rujukan-ringkas dt { margin-top: 0.35rem; }
+    .rujukan-item-aksi { margin-left: 0; width: 100%; }
+}
+@media (pointer: coarse) {
+    .rujukan-panel .btn, .rujukan-panel .form-select, .rujukan-panel input.form-control { min-height: 44px; }
+}
