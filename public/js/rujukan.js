@@ -72,9 +72,10 @@
                 }
             }
         });
-        ts.on('change', function () {
+        ts.on('change', function (val) {
             el.classList.remove('is-invalid');
             if (ts.wrapper) ts.wrapper.classList.remove('is-invalid');
+            if (val) sinkronDirujukKeResume(val);
         });
         return ts;
     }
@@ -142,14 +143,13 @@
         return fd;
     }
 
-    function sinkronKetRalan(panel) {
+    function sinkronKetRalan() {
         var ketBox = document.getElementById('resume-tl-ket');
         if (!ketBox) return;
         var radioTl = document.querySelector('#formResumeRalan input[name="tindak_lanjut"]:checked');
-        if (!radioTl || radioTl.value !== 'dirujuk') return;
-        var aktif = panel && panel.querySelector('input[data-rujukan-jenis]:checked');
-        var jenis = aktif ? aktif.getAttribute('data-rujukan-jenis') : 'internal';
-        ketBox.classList.toggle('d-none', jenis !== 'eksternal');
+        if (radioTl && radioTl.value === 'dirujuk') {
+            ketBox.classList.add('d-none');
+        }
     }
 
     function pilihJenisRujukan(panel, jenis) {

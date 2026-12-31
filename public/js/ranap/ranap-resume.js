@@ -166,8 +166,9 @@ function initResumeHandlers() {
         $form.find('.resume-kondisi').removeClass('aktif');
         $(this).closest('.resume-kondisi').addClass('aktif');
         var dirujuk = this.value === 'dirujuk';
-        $('#containerNamaRujukan').toggleClass('d-none', !dirujuk);
-        if (dirujuk) $('#resume_nama_faskes_rujukan').trigger('focus');
+        var adaPanelEks = document.querySelector('[data-rujukan-wadah][data-rujukan-mode="ranap-eksternal"]');
+        $('#containerNamaRujukan').toggleClass('d-none', !dirujuk || !!adaPanelEks);
+        if (dirujuk && !adaPanelEks) $('#resume_nama_faskes_rujukan').trigger('focus');
     });
 
     // "Pakai": isi kolom kosong, atau tambahkan di baris baru agar tulisan dokter tidak tertimpa.

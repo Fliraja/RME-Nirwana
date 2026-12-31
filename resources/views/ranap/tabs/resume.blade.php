@@ -161,9 +161,9 @@
                     </div>
                 @endforeach
             </div>
-            <div class="mt-3 {{ $kondisi === 'dirujuk' ? '' : 'd-none' }}" id="containerNamaRujukan">
+            <div class="mt-3 d-none" id="containerNamaRujukan">
                 <label class="form-label small fw-semibold" for="resume_nama_faskes_rujukan">Rumah sakit / faskes rujukan tujuan</label>
-                <input type="text" name="nama_faskes_rujukan" id="resume_nama_faskes_rujukan" class="form-control form-control-sm" maxlength="50" value="{{ $namaRujukan }}">
+                <input type="text" name="nama_faskes_rujukan" id="resume_nama_faskes_rujukan" class="form-control form-control-sm" maxlength="50" value="{{ $namaRujukan ?: ($rujukan['eksternal']->nama_rs ?? '') }}">
             </div>
             @if(isset($rujukan))
                 <div class="mt-3" data-rujukan-wadah data-rujukan-mode="ranap-eksternal" @unless($kondisi === 'dirujuk' || $rujukan['eksternal']) hidden @endunless>

@@ -1190,8 +1190,8 @@ $(document).ready(function() {
         $('.resume-tl-pilihan').removeClass('aktif');
         $(this).closest('.resume-tl-pilihan').addClass('aktif');
         $('#resume-tl-kontrol').toggleClass('d-none', nilai !== 'kontrol');
-        $('#resume-tl-ket').toggleClass('d-none', nilai !== 'dirujuk' && nilai !== 'aps');
-        $('#resume-tl-ket-label').text(nilai === 'dirujuk' ? 'Nama RS / faskes tujuan' : 'Alasan (opsional)');
+        $('#resume-tl-ket').toggleClass('d-none', nilai !== 'aps');
+        $('#resume-tl-ket-label').text('Alasan (opsional)');
     });
 
     $(document).on('click', '.resume-ubah', function() {
