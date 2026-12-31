@@ -122,7 +122,9 @@
                 @endif
 
                 @if(isset($rujukan))
-                    @php($tampilRujukanRalan = ($tl['nilai'] === 'dirujuk') || $rujukan['internal']->isNotEmpty() || (bool) $rujukan['eksternal'])
+                    @php
+                        $tampilRujukanRalan = ($tl['nilai'] === 'dirujuk') || $rujukan['internal']->isNotEmpty() || (bool) $rujukan['eksternal'];
+                    @endphp
                     <div class="mt-3" data-rujukan-wadah data-rujukan-mode="ralan" @unless($tampilRujukanRalan) hidden @endunless>
                         @include('partials.rujukan_panel', $rujukan + ['bagian' => 'semua'])
                     </div>
